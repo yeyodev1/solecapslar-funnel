@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { trackMeta } from '@/utils/capi'
 
 const contactName = computed(() => {
   try {
@@ -16,31 +17,78 @@ const isReturningVisitor = computed(() => {
   return Date.now() - ts > RETURNING_THRESHOLD_MS
 })
 
+// ── 24h countdown until the user can register again ───────────────────────────
+const BOOKED_COOLDOWN_MS = 24 * 60 * 60 * 1000
+const bookedAt = computed(() => {
+  const raw = localStorage.getItem('os_booked_at')
+  if (!raw) return 0
+  const n = Number(raw)
+  return Number.isFinite(n) && n > 0 ? n : 0
+})
+
+const cooldownHours = ref('00')
+const cooldownMinutes = ref('00')
+const cooldownSeconds = ref('00')
+let cooldownInterval: ReturnType<typeof setInterval> | null = null
+
+const updateCooldown = () => {
+  const end = bookedAt.value + BOOKED_COOLDOWN_MS
+  const remaining = Math.max(0, end - Date.now())
+  const totalSeconds = Math.floor(remaining / 1000)
+  cooldownHours.value = String(Math.floor(totalSeconds / 3600)).padStart(2, '0')
+  cooldownMinutes.value = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0')
+  cooldownSeconds.value = String(totalSeconds % 60).padStart(2, '0')
+}
+
+const canRegisterAgain = computed(() => {
+  if (!bookedAt.value) return true
+  return Date.now() - bookedAt.value >= BOOKED_COOLDOWN_MS
+})
+
 onMounted(() => {
+  updateCooldown()
+  cooldownInterval = setInterval(updateCooldown, 1000)
+
   const alreadyFired = sessionStorage.getItem('os_complete_fired')
   if (!alreadyFired) {
-    ;(window as any).fbq?.('track', 'CompleteRegistration', {
-      content_name: 'auditoria-agendada',
+    const contact = (() => {
+      try {
+        const raw = localStorage.getItem('os_contact')
+        return raw ? JSON.parse(raw) : {}
+      } catch { return {} }
+    })()
+    trackMeta('CompleteRegistration', { content_name: 'valoracion-agendada' }, {
+      userData: {
+        email: contact.email,
+        phone: contact.telefono,
+        firstName: contact.nombre,
+        lastName: contact.apellido,
+        country: 'ec',
+      },
     })
     sessionStorage.setItem('os_complete_fired', '1')
   }
+})
+
+onUnmounted(() => {
+  if (cooldownInterval) clearInterval(cooldownInterval)
 })
 
 const nextSteps = [
   {
     icon: 'fa-solid fa-envelope',
     title: 'Revisa tu email',
-    body: 'Te enviamos la confirmación con todos los detalles de tu sesión de auditoría logística.',
+    body: 'Te enviamos la confirmación con todos los detalles de tu sesión de valoración técnica solar.',
   },
   {
     icon: 'fa-brands fa-whatsapp',
     title: 'Te contactamos por WhatsApp',
-    body: 'El equipo de Quick Solutions te escribirá para confirmar la cita y conocer los detalles de tu operación.',
+    body: 'El equipo de Solecap Solar te escribirá para confirmar la cita y conocer tu consumo real.',
   },
   {
     icon: 'fa-solid fa-file-invoice',
-    title: 'Prepara tu documentación',
-    body: 'Si tienes registros de costos logísticos, partidas arancelarias o facturas recientes, tenlos a mano.',
+    title: 'Prepara tu información',
+    body: 'Ten a mano tus últimas planillas de luz, tipo de propiedad y cualquier duda sobre respaldo energético.',
   },
 ]
 </script>
@@ -49,7 +97,7 @@ const nextSteps = [
   <div class="booked">
 
     <header class="booked__topbar">
-      <h2 class="booked__logo-text">QUICK SOLUTIONS</h2>
+      <h2 class="booked__logo-text">SOLECAP SOLAR</h2>
     </header>
 
     <main class="booked__main">
@@ -66,14 +114,14 @@ const nextSteps = [
           </p>
           <h1 class="booked__hero-title">
             <template v-if="contactName">
-              {{ contactName }}, ya tenemos tu auditoría agendada
+              {{ contactName }}, ya tenemos tu valoración agendada
             </template>
             <template v-else>
-              Ya tenemos tu auditoría agendada
+              Ya tenemos tu valoración agendada
             </template>
           </h1>
           <p class="booked__hero-subtitle">
-            Tu sesión de auditoría logística con Quick Solutions está confirmada. Revisa tu correo
+            Tu sesión de valoración técnica con Solecap Solar está confirmada. Revisa tu correo
             o WhatsApp para todos los detalles. Si necesitas reagendar, escríbenos.
           </p>
         </template>
@@ -84,14 +132,31 @@ const nextSteps = [
               ¡Listo, {{ contactName }}!
             </template>
             <template v-else>
-              ¡Tu auditoría está confirmada!
+              ¡Tu valoración está confirmada!
             </template>
           </h1>
           <p class="booked__hero-subtitle">
-            Tu sesión de auditoría logística con Quick Solutions ha sido agendada correctamente.
+            Tu sesión de valoración técnica con Solecap Solar ha sido agendada correctamente.
             En breve recibirás todos los detalles.
           </p>
         </template>
+      </section>
+
+      <section class="booked__cooldown" aria-labelledby="cooldown-heading" v-if="bookedAt && !canRegisterAgain">
+        <div class="booked__cooldown-icon" aria-hidden="true">
+          <i class="fa-solid fa-clock"></i>
+        </div>
+        <div class="booked__cooldown-body">
+          <p id="cooldown-heading" class="booked__cooldown-label">Podrás agendar una nueva valoración en</p>
+          <div class="booked__cooldown-timer" aria-live="polite">
+            <span class="booked__cooldown-block"><strong>{{ cooldownHours }}</strong><small>h</small></span>
+            <span class="booked__cooldown-sep" aria-hidden="true">:</span>
+            <span class="booked__cooldown-block"><strong>{{ cooldownMinutes }}</strong><small>m</small></span>
+            <span class="booked__cooldown-sep" aria-hidden="true">:</span>
+            <span class="booked__cooldown-block"><strong>{{ cooldownSeconds }}</strong><small>s</small></span>
+          </div>
+          <p class="booked__cooldown-hint">Mientras tanto, revisa tu email y prepara tus planillas de luz.</p>
+        </div>
       </section>
 
       <section class="booked__steps" aria-labelledby="steps-heading">
@@ -115,10 +180,10 @@ const nextSteps = [
             <i class="fa-solid fa-helmet-safety"></i>
           </div>
           <div class="booked__team-info">
-            <strong class="booked__team-name">Jefferson Bazán</strong>
-            <span class="booked__team-role">Fundador — Arquitecto de la Cadena de Suministro</span>
+            <strong class="booked__team-name">Osvaldo Alvarado</strong>
+            <span class="booked__team-role">Fundador — Ingeniería Fotovoltaica de Alto Rendimiento</span>
             <p class="booked__team-note">
-              "No necesitas un bombero que apague incendios. Necesitas un socio estratégico que evite que ocurran. Eso es lo que hacemos en Quick Solutions."
+              "No necesitas un kit solar de suerte. Necesitas un sistema blindado de ingeniería que convierta el sol en un activo financiero real para tu empresa o tu hogar."
             </p>
           </div>
         </div>
@@ -126,8 +191,9 @@ const nextSteps = [
 
       <p class="booked__disclaimer">
         <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-        Los resultados mencionados en el video corresponden a casos reales. Cada cadena de suministro
-        es única y los resultados dependen de las condiciones específicas de cada operación y corporación.
+        Los ahorros mencionados en el video corresponden a casos reales. Cada instalación fotovoltaica
+        es única y los resultados dependen del consumo, orientación del techo, regulación local y
+        condiciones específicas de cada propiedad.
       </p>
 
     </main>
@@ -137,7 +203,7 @@ const nextSteps = [
         <RouterLink to="/politicas-privacidad">Política de Privacidad</RouterLink>
         <RouterLink to="/aviso-legal">Aviso Legal</RouterLink>
       </nav>
-      <p class="booked__footer-copy">© {{ new Date().getFullYear() }} Quick Solutions. Todos los derechos reservados.</p>
+      <p class="booked__footer-copy">© {{ new Date().getFullYear() }} Solecap Solar. Todos los derechos reservados.</p>
     </footer>
 
   </div>
@@ -221,6 +287,92 @@ const nextSteps = [
   line-height: 1.65;
   margin: 0 auto;
   max-width: 460px;
+}
+
+.booked__cooldown {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: linear-gradient(135deg, #FFF8F0 0%, #FFF0E8 100%);
+  border: 1px solid rgba(colors.$SS-ORANGE, 0.2);
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 4px 16px rgba(colors.$SS-ORANGE, 0.08);
+}
+
+.booked__cooldown-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(colors.$SS-ORANGE, 0.12);
+  color: colors.$SS-ORANGE;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.booked__cooldown-body { flex: 1; }
+
+.booked__cooldown-label {
+  font-family: fonts.$font-interface;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: colors.$SS-DARK;
+  margin: 0 0 0.35rem;
+}
+
+.booked__cooldown-timer {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin-bottom: 0.35rem;
+}
+
+.booked__cooldown-block {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  strong {
+    font-family: fonts.$font-principal;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: colors.$SS-RED;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  small {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: colors.$SS-DARK;
+  }
+}
+
+.booked__cooldown-sep {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: colors.$SS-ORANGE;
+  line-height: 1;
+}
+
+.booked__cooldown-hint {
+  font-size: 0.82rem;
+  color: #8A7E75;
+  margin: 0;
+  line-height: 1.45;
+}
+
+@media (max-width: 480px) {
+  .booked__cooldown {
+    flex-direction: column;
+    text-align: center;
+    padding: 1.25rem;
+  }
+  .booked__cooldown-timer { justify-content: center; }
 }
 
 .booked__steps-label,

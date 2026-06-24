@@ -13,7 +13,7 @@
       </router-link>
     </nav>
     <p class="booked-footer__copy">
-      © {{ new Date().getFullYear() }} Aluvicopp.
+      © {{ new Date().getFullYear() }} Solecap Solar.
       <br class="mobile-break" />
       Todos los derechos reservados.
     </p>

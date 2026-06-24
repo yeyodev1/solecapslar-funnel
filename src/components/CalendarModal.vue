@@ -2,6 +2,7 @@
 import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { trackStage, generateEventId } from '@/utils/ghl'
+import { trackMeta } from '@/utils/capi'
 import { useContactStore } from '@/stores/contact'
 import { getStoredFbParams } from '@/utils/fbclid'
 
@@ -16,9 +17,9 @@ const submitting = ref(false)
 const touched = ref(false)
 
 const form = ref({
-  tipo: '',
-  volumen: '',
-  presupuesto: '',
+  tipo_propiedad: '',
+  consumo_mensual: '',
+  solucion_deseada: '',
   reto: '',
   consent: false,
 })
@@ -26,14 +27,14 @@ const form = ref({
 const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length
 
 const isValid = () =>
-  !!form.value.tipo &&
-  !!form.value.volumen &&
-  !!form.value.presupuesto &&
+  !!form.value.tipo_propiedad &&
+  !!form.value.consumo_mensual &&
+  !!form.value.solucion_deseada &&
   wordCount(form.value.reto) >= 10 &&
   form.value.consent
 
 const qualifies = () => {
-  if (form.value.presupuesto === 'menos3000') return false
+  if (form.value.consumo_mensual === 'menos200') return false
   return true
 }
 
@@ -46,48 +47,48 @@ const handleSubmit = async () => {
   const califica = qualifies()
   const scheduleEventId = generateEventId('schedule')
 
-  const tipoLabel: Record<string, string> = {
-    importacion: 'Importación de materia prima / insumos',
-    maquinaria: 'Importación de maquinaria / equipos',
-    exportacion: 'Exportación',
-    ambos: 'Ambos (importación y exportación)',
+  const tipoPropiedadLabel: Record<string, string> = {
+    residencial: 'Residencia de alto nivel',
+    comercial: 'Negocio / local comercial',
+    industrial: 'Planta industrial / bodega',
+    varias: 'Varias propiedades del mismo dueño',
   }
-  const volumenLabel: Record<string, string> = {
-    inicio: 'Menos de 1 contenedor al mes',
-    pequeno: '1–5 contenedores al mes',
-    medio: '6–20 contenedores al mes',
-    alto: 'Más de 20 contenedores al mes',
+  const consumoLabel: Record<string, string> = {
+    menos200: 'Menos de $200 USD/mes',
+    mas200: '$200 – $1,000 USD/mes',
+    mas1000: '$1,000 – $5,000 USD/mes',
+    mas5000: 'Más de $5,000 USD/mes',
   }
-  const presupuestoLabel: Record<string, string> = {
-    menos3000: 'Menos de $3,000 USD/mes',
-    mas3000: '$3,000–$10,000 USD/mes',
-    mas10000: '$10,000–$30,000 USD/mes',
-    mas30000: 'Más de $30,000 USD/mes',
+  const solucionLabel: Record<string, string> = {
+    ongrid: 'On-grid (con medidor bidireccional, sin baterías)',
+    offgrid: 'Off-grid (independencia total con baterías)',
+    hibrido: 'Híbrido (respaldo ante cortes + ahorro en red)',
+    nose: 'No estoy seguro, quiero diagnóstico',
   }
 
   const etiquetas = [
-    'funnel-quicksolutions',
+    'funnel-solecapsolar',
     'step-2-cualificacion',
-    califica ? 'califica-qs' : 'no-califica-qs',
-    `tipo-${form.value.tipo}`,
-    `volumen-${form.value.volumen}`,
-    `budget-${form.value.presupuesto}`,
+    califica ? 'califica-ss' : 'no-califica-ss',
+    `propiedad-${form.value.tipo_propiedad}`,
+    `consumo-${form.value.consumo_mensual}`,
+    `solucion-${form.value.solucion_deseada}`,
   ]
 
   const notas = `
 ━━━━━━━━━━━━━━━━━━━━━━━━
-QUICK SOLUTIONS — Cualificación
+SOLECAP SOLAR — Cualificación
 ━━━━━━━━━━━━━━━━━━━━━━━━
 👤 ${contact.nombre} ${contact.apellido}
 📧 ${contact.email}
 📱 ${contact.telefono}
 ━━━━━━━━━━━━━━━━━━━━━━━━
-📦 Tipo: ${tipoLabel[form.value.tipo] ?? form.value.tipo}
-📊 Volumen: ${volumenLabel[form.value.volumen] ?? form.value.volumen}
-💰 Presupuesto: ${presupuestoLabel[form.value.presupuesto] ?? form.value.presupuesto}
+🏠 Tipo de propiedad: ${tipoPropiedadLabel[form.value.tipo_propiedad] ?? form.value.tipo_propiedad}
+⚡ Consumo mensual aprox.: ${consumoLabel[form.value.consumo_mensual] ?? form.value.consumo_mensual}
+🔋 Solución deseada: ${solucionLabel[form.value.solucion_deseada] ?? form.value.solucion_deseada}
 💡 Reto: ${form.value.reto}
 ━━━━━━━━━━━━━━━━━━━━━━━━
-${califica ? '✅ CALIFICA' : '❌ NO CALIFICA — Presupuesto insuficiente'}
+${califica ? '✅ CALIFICA' : '❌ NO CALIFICA — Consumo eléctrico por debajo del mínimo'}
   `.trim()
 
   const pageEntry = Number(sessionStorage.getItem('alu_page_entry')) || Date.now()
@@ -102,9 +103,9 @@ ${califica ? '✅ CALIFICA' : '❌ NO CALIFICA — Presupuesto insuficiente'}
     telefono: contact.telefono,
     phone: contact.telefono,
     paso: '2-cualificacion',
-    tipo: form.value.tipo,
-    volumen: form.value.volumen,
-    presupuesto: form.value.presupuesto,
+    tipo_propiedad: form.value.tipo_propiedad,
+    consumo_mensual: form.value.consumo_mensual,
+    solucion_deseada: form.value.solucion_deseada,
     reto: form.value.reto,
     cualifica: califica ? 'true' : 'false',
     etiquetas: etiquetasStr,
@@ -124,16 +125,34 @@ ${califica ? '✅ CALIFICA' : '❌ NO CALIFICA — Presupuesto insuficiente'}
     body: JSON.stringify(payload),
   }).catch(() => {})
 
-  ;(window as any).fbq?.('track', 'CompleteRegistration',
+  trackMeta(
+    'CompleteRegistration',
     { content_name: 'cualificacion-step2', status: califica ? 'califica' : 'no-califica' },
-    { eventID: scheduleEventId }
+    {
+      eventID: scheduleEventId,
+      userData: {
+        email: contact.email,
+        phone: contact.telefono,
+        firstName: contact.nombre,
+        lastName: contact.apellido,
+        country: 'ec',
+      },
+    }
   )
 
   submitting.value = false
   emit('close')
 
   if (califica) {
-    ;(window as any).fbq?.('track', 'Lead')
+    trackMeta('Lead', { content_name: 'cualificacion-califica' }, {
+      userData: {
+        email: contact.email,
+        phone: contact.telefono,
+        firstName: contact.nombre,
+        lastName: contact.apellido,
+        country: 'ec',
+      },
+    })
     router.push('/agendar')
   } else {
     if (!IS_DEV) localStorage.setItem('os_disq_at', String(Date.now()))
@@ -149,7 +168,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
 watch(() => props.open, (v) => {
   if (v) {
     touched.value = false
-    form.value = { tipo: '', volumen: '', presupuesto: '', reto: '', consent: false }
+    form.value = { tipo_propiedad: '', consumo_mensual: '', solucion_deseada: '', reto: '', consent: false }
   }
   document.body.style.overflow = v ? 'hidden' : ''
 })
@@ -168,97 +187,97 @@ watch(() => props.open, (v) => {
 
           <div class="cal-header">
             <div class="cal-header-icon" aria-hidden="true">
-              <i class="fa-solid fa-ship"></i>
+              <i class="fa-solid fa-solar-panel"></i>
             </div>
             <h2 id="cal-title" class="cal-title">
               Antes de agendar, cuéntanos sobre
-              <span class="cal-accent">tu operación</span>
+              <span class="cal-accent">tu consumo energético</span>
             </h2>
-            <p class="cal-subtitle">4 preguntas para preparar tu auditoría — 60 segundos.</p>
+            <p class="cal-subtitle">4 preguntas para diseñar tu propuesta solar — 60 segundos.</p>
           </div>
 
           <form class="cal-form" @submit.prevent="handleSubmit" novalidate>
 
-            <!-- Q1 — Tipo -->
-            <fieldset class="cal-fieldset" :class="{ 'has-error': touched && !form.tipo }">
+            <!-- Q1 — Tipo de propiedad -->
+            <fieldset class="cal-fieldset" :class="{ 'has-error': touched && !form.tipo_propiedad }">
               <legend class="cal-legend">
                 <span class="cal-q-num">01</span>
-                ¿Qué tipo de operaciones realizas?
+                ¿Qué tipo de propiedad quieres optimizar?
               </legend>
               <div class="cal-options">
                 <label v-for="opt in [
-                  { value: 'importacion', label: 'Importación de materia prima / insumos' },
-                  { value: 'maquinaria', label: 'Importación de maquinaria / equipos' },
-                  { value: 'exportacion', label: 'Exportación' },
-                  { value: 'ambos', label: 'Ambos (importación y exportación)' },
-                ]" :key="opt.value" class="cal-option" :class="{ selected: form.tipo === opt.value }">
-                  <input type="radio" :value="opt.value" v-model="form.tipo" hidden />
+                  { value: 'residencial', label: 'Residencia de alto nivel' },
+                  { value: 'comercial', label: 'Negocio / local comercial' },
+                  { value: 'industrial', label: 'Planta industrial / bodega' },
+                  { value: 'varias', label: 'Varias propiedades del mismo dueño' },
+                ]" :key="opt.value" class="cal-option" :class="{ selected: form.tipo_propiedad === opt.value }">
+                  <input type="radio" :value="opt.value" v-model="form.tipo_propiedad" hidden />
                   <span class="cal-option__radio" aria-hidden="true" />
                   <span class="cal-option__label">{{ opt.label }}</span>
                 </label>
               </div>
-              <span v-if="touched && !form.tipo" class="cal-error">Selecciona una opción</span>
+              <span v-if="touched && !form.tipo_propiedad" class="cal-error">Selecciona una opción</span>
             </fieldset>
 
-            <!-- Q2 — Volumen -->
-            <fieldset class="cal-fieldset" :class="{ 'has-error': touched && !form.volumen }">
-              <legend class="cal-legend">
-                <span class="cal-q-num">02</span>
-                ¿Cuál es tu volumen mensual aproximado?
-              </legend>
-              <div class="cal-options">
-                <label v-for="opt in [
-                  { value: 'inicio', label: 'Menos de 1 contenedor al mes' },
-                  { value: 'pequeno', label: '1–5 contenedores al mes' },
-                  { value: 'medio', label: '6–20 contenedores al mes' },
-                  { value: 'alto', label: 'Más de 20 contenedores al mes' },
-                ]" :key="opt.value" class="cal-option" :class="{ selected: form.volumen === opt.value }">
-                  <input type="radio" :value="opt.value" v-model="form.volumen" hidden />
-                  <span class="cal-option__radio" aria-hidden="true" />
-                  <span class="cal-option__label">{{ opt.label }}</span>
-                </label>
-              </div>
-              <span v-if="touched && !form.volumen" class="cal-error">Selecciona una opción</span>
-            </fieldset>
-
-            <!-- Q3 — Presupuesto logístico -->
-            <fieldset class="cal-fieldset cal-fieldset--budget" :class="{ 'has-error': touched && !form.presupuesto, 'has-investment': form.presupuesto && form.presupuesto !== 'menos3000' }">
+            <!-- Q2 — Consumo mensual -->
+            <fieldset class="cal-fieldset" :class="{ 'has-error': touched && !form.consumo_mensual, 'has-investment': form.consumo_mensual && form.consumo_mensual !== 'menos200' }">
               <legend class="cal-legend cal-legend--budget">
-                <span class="cal-q-num cal-q-num--budget">03</span>
-                <span>¿Cuál es tu presupuesto mensual en logística internacional?</span>
-                <i class="fa-solid fa-chart-line cal-legend-chart" aria-hidden="true"></i>
+                <span class="cal-q-num cal-q-num--budget">02</span>
+                <span>¿Cuál es tu consumo mensual aproximado de luz?</span>
+                <i class="fa-solid fa-bolt cal-legend-chart" aria-hidden="true"></i>
               </legend>
               <div class="cal-options">
                 <label v-for="opt in [
-                  { value: 'mas30000', label: 'Más de $30,000 USD/mes', premium: true },
-                  { value: 'mas10000', label: '$10,000 – $30,000 USD/mes', premium: true },
-                  { value: 'mas3000', label: '$3,000 – $10,000 USD/mes' },
-                  { value: 'menos3000', label: 'Menos de $3,000 USD/mes' },
+                  { value: 'mas5000', label: 'Más de $5,000 USD/mes', premium: true },
+                  { value: 'mas1000', label: '$1,000 – $5,000 USD/mes', premium: true },
+                  { value: 'mas200', label: '$200 – $1,000 USD/mes' },
+                  { value: 'menos200', label: 'Menos de $200 USD/mes' },
                 ]" :key="opt.value" class="cal-option" :class="{
-                  selected: form.presupuesto === opt.value,
-                  'cal-option--premium': opt.premium && form.presupuesto === opt.value,
-                  'cal-option--low': opt.value === 'menos3000' && form.presupuesto === 'menos3000',
-                  'cal-option--premium-hover': opt.premium && form.presupuesto !== opt.value,
+                  selected: form.consumo_mensual === opt.value,
+                  'cal-option--premium': opt.premium && form.consumo_mensual === opt.value,
+                  'cal-option--low': opt.value === 'menos200' && form.consumo_mensual === 'menos200',
+                  'cal-option--premium-hover': opt.premium && form.consumo_mensual !== opt.value,
                 }">
-                  <input type="radio" :value="opt.value" v-model="form.presupuesto" hidden />
+                  <input type="radio" :value="opt.value" v-model="form.consumo_mensual" hidden />
                   <span class="cal-option__radio" aria-hidden="true" />
                   <i v-if="opt.premium" class="fa-solid fa-gem cal-option__gem" aria-hidden="true"></i>
                   <span class="cal-option__label">{{ opt.label }}</span>
                 </label>
               </div>
-              <span v-if="touched && !form.presupuesto" class="cal-error">Selecciona un rango</span>
+              <span v-if="touched && !form.consumo_mensual" class="cal-error">Selecciona un rango</span>
+            </fieldset>
+
+            <!-- Q3 — Solución deseada -->
+            <fieldset class="cal-fieldset" :class="{ 'has-error': touched && !form.solucion_deseada }">
+              <legend class="cal-legend">
+                <span class="cal-q-num">03</span>
+                ¿Qué tipo de solución solar te interesa?
+              </legend>
+              <div class="cal-options">
+                <label v-for="opt in [
+                  { value: 'hibrido', label: 'Híbrido — ahorro + respaldo con baterías' },
+                  { value: 'ongrid', label: 'On-grid — medidor bidireccional, sin baterías' },
+                  { value: 'offgrid', label: 'Off-grid — independencia total de la red' },
+                  { value: 'nose', label: 'No estoy seguro, quiero un diagnóstico' },
+                ]" :key="opt.value" class="cal-option" :class="{ selected: form.solucion_deseada === opt.value }">
+                  <input type="radio" :value="opt.value" v-model="form.solucion_deseada" hidden />
+                  <span class="cal-option__radio" aria-hidden="true" />
+                  <span class="cal-option__label">{{ opt.label }}</span>
+                </label>
+              </div>
+              <span v-if="touched && !form.solucion_deseada" class="cal-error">Selecciona una opción</span>
             </fieldset>
 
             <!-- Q4 — Reto -->
             <fieldset class="cal-fieldset" :class="{ 'has-error': touched && wordCount(form.reto) < 10 }">
               <legend class="cal-legend">
                 <span class="cal-q-num">04</span>
-                ¿Cuál es tu principal desafío logístico o aduanero?
+                ¿Cuál es tu principal desafío o frustración con la energía actual?
               </legend>
               <textarea
                 v-model="form.reto"
                 class="cal-textarea"
-                placeholder="Ej: Tenemos retenciones frecuentes en aduana por clasificación arancelaria de nuestra materia prima importada desde Asia..."
+                placeholder="Ej: Mi planta sufre cortes frecuentes que paran la producción y la planilla eléctrica supera los $4,000 mensuales..."
                 rows="4"
                 aria-describedby="q4-hint"
               ></textarea>
@@ -275,7 +294,7 @@ watch(() => props.open, (v) => {
               <input type="checkbox" v-model="form.consent" />
               <span class="cal-consent__box" aria-hidden="true" />
               <span class="cal-consent__text">
-                Acepto que Quick Solutions me contacte para brindarme una sesión de auditoría logística personalizada.
+                Acepto que Solecap Solar me contacte para brindarme una sesión de valoración técnica personalizada.
               </span>
             </label>
             <span v-if="touched && !form.consent" class="cal-error">Debes aceptar para continuar</span>
@@ -312,7 +331,7 @@ watch(() => props.open, (v) => {
   position: fixed;
   inset: 0;
   z-index: 900;
-  background: rgba(colors.$OS-DARK, 0.65);
+  background: rgba(colors.$SS-DARK, 0.65);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -350,7 +369,7 @@ watch(() => props.open, (v) => {
   font-size: 0.9rem;
   transition: background 0.2s, color 0.2s;
   z-index: 1;
-  &:hover { background: #E4EDF7; color: colors.$OS-DARK; }
+  &:hover { background: #E4EDF7; color: colors.$SS-DARK; }
 }
 
 .cal-header {
@@ -363,24 +382,24 @@ watch(() => props.open, (v) => {
   width: 52px;
   height: 52px;
   border-radius: 14px;
-  background: colors.$OS-NAVY;
+  background: colors.$SS-NAVY;
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 auto 1rem;
-  i { color: #ffffff; font-size: 1.4rem; }
+  i { color: colors.$SS-SUN; font-size: 1.4rem; }
 }
 
 .cal-title {
   @include fonts.heading-font(800);
   font-size: 1.45rem;
-  color: colors.$OS-DARK;
+  color: colors.$SS-DARK;
   margin: 0 0 0.5rem;
   line-height: 1.25;
   letter-spacing: -0.02em;
 }
 
-.cal-accent { color: colors.$OS-RED; }
+.cal-accent { color: colors.$SS-RED; }
 
 .cal-subtitle {
   font-size: 0.86rem;
@@ -400,7 +419,7 @@ watch(() => props.open, (v) => {
   padding: 0;
   margin: 0;
 
-  &.has-error .cal-options { border-color: colors.$OS-RED; border-radius: 10px; }
+  &.has-error .cal-options { border-color: colors.$SS-RED; border-radius: 10px; }
 
   &--budget {
     border: 1.5px solid transparent;
@@ -410,9 +429,9 @@ watch(() => props.open, (v) => {
     transition: all 0.25s ease;
 
     &.has-investment {
-      border-color: rgba(colors.$OS-BLUE, 0.2);
-      background: rgba(colors.$OS-BLUE, 0.02);
-      box-shadow: 0 0 20px rgba(colors.$OS-BLUE, 0.05);
+      border-color: rgba(colors.$SS-BLUE, 0.2);
+      background: rgba(colors.$SS-BLUE, 0.02);
+      box-shadow: 0 0 20px rgba(colors.$SS-BLUE, 0.05);
     }
   }
 }
@@ -424,7 +443,7 @@ watch(() => props.open, (v) => {
   font-family: fonts.$font-interface;
   font-size: 0.88rem;
   font-weight: 700;
-  color: colors.$OS-DARK;
+  color: colors.$SS-DARK;
   margin-bottom: 0.75rem;
 
   &--budget {
@@ -433,7 +452,7 @@ watch(() => props.open, (v) => {
 }
 
 .cal-legend-chart {
-  color: colors.$OS-BLUE;
+  color: colors.$SS-BLUE;
   font-size: 0.8rem;
   margin-left: auto;
   animation: chart-pulse 2s ease-in-out infinite;
@@ -455,15 +474,15 @@ watch(() => props.open, (v) => {
   width: 24px;
   height: 24px;
   border-radius: 6px;
-  background: colors.$OS-NAVY;
+  background: colors.$SS-NAVY;
   color: #ffffff;
   font-size: 0.72rem;
   font-weight: 800;
   flex-shrink: 0;
 
   &--budget {
-    background: colors.$OS-BLUE;
-    box-shadow: 0 0 12px rgba(colors.$OS-BLUE, 0.3);
+    background: colors.$SS-BLUE;
+    box-shadow: 0 0 12px rgba(colors.$SS-BLUE, 0.3);
   }
 }
 
@@ -484,10 +503,10 @@ watch(() => props.open, (v) => {
   transition: border-color 0.18s, background 0.18s;
   background: #FAFBFF;
 
-  &:hover { border-color: colors.$OS-BLUE; background: #F0F6FF; }
+  &:hover { border-color: colors.$SS-BLUE; background: #F0F6FF; }
 
   &.selected {
-    border-color: colors.$OS-NAVY;
+    border-color: colors.$SS-NAVY;
     background: #EEF4FF;
   }
 
@@ -501,13 +520,13 @@ watch(() => props.open, (v) => {
     transition: border-color 0.18s;
 
     .cal-option.selected & {
-      border-color: colors.$OS-NAVY;
+      border-color: colors.$SS-NAVY;
       &::after {
         content: '';
         position: absolute;
         inset: 3px;
         border-radius: 50%;
-        background: colors.$OS-NAVY;
+        background: colors.$SS-NAVY;
       }
     }
   }
@@ -516,7 +535,7 @@ watch(() => props.open, (v) => {
     font-size: 0.88rem;
     color: #3A4F6A;
     font-weight: 500;
-    .cal-option.selected & { color: colors.$OS-DARK; font-weight: 600; }
+    .cal-option.selected & { color: colors.$SS-DARK; font-weight: 600; }
   }
 }
 
@@ -527,7 +546,7 @@ watch(() => props.open, (v) => {
   padding: 0.85rem 1rem;
   font-family: fonts.$font-secondary;
   font-size: 0.88rem;
-  color: colors.$OS-DARK;
+  color: colors.$SS-DARK;
   background: #FAFBFF;
   resize: vertical;
   outline: none;
@@ -535,7 +554,7 @@ watch(() => props.open, (v) => {
   line-height: 1.55;
   box-sizing: border-box;
   &::placeholder { color: #B0C0D5; }
-  &:focus { border-color: colors.$OS-BLUE; background: #F5F9FF; }
+  &:focus { border-color: colors.$SS-BLUE; background: #F5F9FF; }
 }
 
 .cal-hint {
@@ -548,7 +567,7 @@ watch(() => props.open, (v) => {
 .cal-error {
   display: block;
   font-size: 0.78rem;
-  color: colors.$OS-RED;
+  color: colors.$SS-RED;
   margin-top: 0.35rem;
 }
 
@@ -573,8 +592,8 @@ watch(() => props.open, (v) => {
     justify-content: center;
 
     input:checked ~ & {
-      background: colors.$OS-NAVY;
-      border-color: colors.$OS-NAVY;
+      background: colors.$SS-NAVY;
+      border-color: colors.$SS-NAVY;
       &::after { content: '✓'; color: #ffffff; font-size: 0.7rem; font-weight: 800; }
     }
   }
@@ -591,7 +610,7 @@ watch(() => props.open, (v) => {
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  background: colors.$OS-RED;
+  background: colors.$SS-RED;
   color: #ffffff;
   border: none;
   border-radius: 12px;
@@ -603,8 +622,8 @@ watch(() => props.open, (v) => {
   cursor: pointer;
   width: 100%;
   transition: background 0.2s ease, transform 0.15s ease;
-  box-shadow: 0 4px 16px rgba(204, 0, 0, 0.3);
-  &:hover:not(:disabled) { background: #AA0000; transform: translateY(-1px); }
+  box-shadow: 0 4px 16px rgba(colors.$SS-RED, 0.3);
+  &:hover:not(:disabled) { background: colors.$SS-URGENT-DARK; transform: translateY(-1px); }
   &:disabled { opacity: 0.65; cursor: not-allowed; }
 }
 </style>

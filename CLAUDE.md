@@ -1,8 +1,8 @@
-# Quick Solutions — VSL Funnel Landing
+# Solecap Solar — VSL Funnel Landing
 
 ## Proyecto
-Este repositorio es la landing page / funnel de **Quick Solutions** (quicksolutions.ec).
-Arquitectos de la cadena de suministro — IFAC methodology. Líder: Jefferson Bazán.
+Este repositorio es la landing page / funnel de **Solecap Solar** (solecapsolar.ec).
+Ingeniería fotovoltaica de alto rendimiento. Líder: Osvaldo Alvarado.
 
 ## Stack
 - **Vue 3** + Vite 7 + TypeScript
@@ -16,7 +16,7 @@ Arquitectos de la cadena de suministro — IFAC methodology. Líder: Jefferson B
 ```
 / (FunnelView)
   ↓ [form submit → router.push('/ver-video')]
-/ver-video (VideoView)            ← VSL Wistia; CTA bloqueado 2 min; guard de contacto
+/ver-video (VideoView)            ← VSL Wistia; CTA bloqueado 2 min prod / 3s dev; guard de contacto
   ↓ [popup CalendarModal → cualifica]
 /agendar (BookingView)            ← GHL calendar iframe (pre-llenado con datos del contacto)
   ↓ [msgsndr-booking-complete]
@@ -29,17 +29,17 @@ Arquitectos de la cadena de suministro — IFAC methodology. Líder: Jefferson B
 | Clave | Contenido | Quién lo escribe |
 |---|---|---|
 | `os_contact` | `{ nombre, apellido, negocio, email, telefono, timestamp }` | RegistrationModal + VideoView guard |
-| `os_disq_at` | timestamp (ms) | CalendarModal al disqualificar (presupuesto < $3K) |
+| `os_disq_at` | timestamp (ms) | CalendarModal al disqualificar (consumo < $200/mes) |
 | `os_booked_at` | timestamp (ms) | BookingView al confirmar cita |
 
 ## Guards de seguridad
 - **Router global** (src/router/index.ts): 3-day TTL para booking, 48h para disqualificación.
 - **FunnelView**: si `os_disq_at` < 48h → redirige a `/sin-espacio` (desactivado en `localhost`)
-- **CalendarModal**: `presupuesto < $3,000 USD/mes` → `/sin-espacio` + guarda `os_disq_at`
+- **CalendarModal**: `consumo_mensual === 'menos200'` → `/sin-espacio` + guarda `os_disq_at`
 
 ## GHL Calendar
-- URL: `https://api.leadconnectorhq.com/widget/booking/bDoTPmyIA6ng4o5iqD9i`
-- Pre-fill params: `?firstName=...&email=...&phone=` (leídos de `os_contact`)
+- URL: `https://api.leadconnectorhq.com/widget/booking/FaFWdfpMQeN3RqhMrf4O`
+- Pre-fill params: `?firstName=...&email=...&phone=` (leídos de `os_contact` clave `telefono`)
 - Evento de confirmación: `postMessage(['msgsndr-booking-complete', {...}])`
 - Altura dinámica: `postMessage({ type: 'booking-app', height: N })`
 
@@ -56,35 +56,37 @@ src/
     LegalNoticeView.vue     ← /aviso-legal
   components/
     RegistrationModal.vue   ← Modal de captura (nombre, apellido, email, teléfono, empresa)
-    CalendarModal.vue       ← Modal de calificación 4 preguntas → routing
+    CalendarModal.vue       ← Modal de calificación 4 preguntas solares → routing
     booked/                 ← Subcomponentes de BookedView
   assets/
-    logos/                  ← (pendiente: logo Quick Solutions)
+    logos/                  ← (pendiente: logo Solecap Solar)
   utils/
     ghl.ts                  ← Tracking webhook
+    capi.ts                 ← Meta Pixel browser + CAPI server-side
     fbclid.ts               ← Atribución Meta Ads
 ```
 
 ## Videos
-- **Wistia media-id `bivr0yu5qp`** — VSL Quick Solutions
+- **Wistia media-id `mci3u9tvim`** — VSL Solecap Solar
 
-## Funnel — Contenido Quick Solutions
-- **Headline**: "Profesionaliza tu cadena de suministro y elimina las paradas no programadas con ingeniería de datos"
-- **Especialista**: Jefferson Bazán
-- **Marca**: Quick Solutions
-- **Metodología**: IFAC (Ingeniería de Flujo Aduanero Continuo)
-- **Segmentos**: Grandes corporaciones con comercio exterior de alto volumen
-- **CTA principal**: "AGENDAR DIAGNÓSTICO DE AUDITORÍA LOGÍSTICA GRATIS" → abre `RegistrationModal`
+## Funnel — Contenido Solecap Solar
+- **Headline**: "Deja de rentarle energía a la red pública y reduce hasta un 90% tu planilla de luz con ingeniería fotovoltaica de alto rendimiento"
+- **Especialista**: Osvaldo Alvarado
+- **Marca**: Solecap Solar
+- **Metodología**: Sistema de Optimización Energética Integral
+- **Segmentos**: Dueños de negocio, gerentes de operaciones y residencias de alto consumo
+- **CTA principal**: "AGENDAR VALORACIÓN TÉCNICA GRATIS" → abre `RegistrationModal`
 
-## Colores de marca (Quick Solutions)
+## Colores de marca (Solecap Solar)
 ```scss
-$QS-NAVY:    #0A1628   // Deep navy — brand principal
-$QS-BLUE:    #0052A5   // Trust blue — secundario
-$QS-GOLD:    #C99700   // Amber/gold — acento premium
-$QS-RED:     #CC0000   // CTAs
-$QS-DARK:    #0A1628   // Texto oscuro
-$QS-LIGHT:   #F4F7FC   // Fondo claro
-$QS-SURFACE: #F8FAFE   // Superficies/cards
+$SS-NAVY:    #0A1628   // Deep navy — brand principal
+$SS-BLUE:    #0077B6   // Energy blue — secundario
+$SS-SUN:     #F5A623   // Sun gold — acento premium
+$SS-ORANGE:  #F27D14   // Solar orange — energía
+$SS-RED:     #E85D04   // CTAs / urgencia
+$SS-DARK:    #0A1628   // Texto oscuro
+$SS-LIGHT:   #FFF8F0   // Fondo claro
+$SS-SURFACE: #FFFCF8   // Superficies/cards
 ```
 
 ## Fuentes

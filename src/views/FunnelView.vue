@@ -3,6 +3,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import RegistrationModal from '@/components/RegistrationModal.vue'
 import { captureFbParams } from '@/utils/fbclid'
+import { trackMeta } from '@/utils/capi'
 
 const router = useRouter()
 const modalOpen = ref(false)
@@ -16,72 +17,72 @@ const openModal = () => {
       return
     }
   }
-  ;(window as any).fbq?.('track', 'CompleteRegistration', { content_name: 'cta-abrir-registro' })
+  trackMeta('CompleteRegistration', { content_name: 'cta-abrir-registro' })
   modalOpen.value = true
 }
 
 const stats = [
   {
-    icon: 'fa-solid fa-building',
-    number: '500+',
-    text: 'Corporaciones multinacionales e industrias confían en nuestra ingeniería de cadena de suministro',
+    icon: 'fa-solid fa-solar-panel',
+    number: '90%',
+    text: 'Reducción máxima en el costo de energía eléctrica con diseño fotovoltaico a medida',
   },
   {
-    icon: 'fa-solid fa-chart-line',
-    number: '95%',
-    text: 'Reducción de incidencias y retenciones aduaneras con la metodología IFAC',
-  },
-  {
-    icon: 'fa-solid fa-award',
+    icon: 'fa-solid fa-bolt',
     number: '15+',
-    text: 'Años de experiencia en ingeniería de flujo aduanero y logística de precisión',
+    text: 'Años de experiencia en ingeniería eléctrica, fotovoltaica y sistemas de respaldo',
+  },
+  {
+    icon: 'fa-solid fa-file-shield',
+    number: '100%',
+    text: 'Legalización ante la distribuidora eléctrica con medidor bidireccional',
   },
 ]
 
 const before = [
-  'Retenciones de contenedores en puerto por errores milimétricos de clasificación arancelaria que paralizan tu producción',
-  'Sobrecostos ocultos por almacenaje, demoras, multas y reclasificaciones de última hora que destruyen tu margen',
-  'Agencias "bomberos" que solo reaccionan cuando el incendio ya ocurrió y te cobran por apagarlo',
-  'Capital de trabajo paralizado por semanas mientras un contenedor retenido espera una corrección documental',
-  'Penalizaciones de clientes internacionales por incumplimiento de plazos debido a fallas logísticas evitables',
+  'Facturas eléctricas de 3 y 4 cifras — un "impuesto invisible" que pagas mes a mes por depender de un monopolio inestable y caro.',
+  'Apagones y racionamientos que paralizan tu producción — cada hora sin luz representa pérdidas, reprocesos y clientes insatisfechos.',
+  'Kits solares genéricos que fallan cuando falla la red — no te dan respaldo real ni te desconectan del riesgo del apagón.',
+  'Instaladores informales con materiales sin certificación — riesgo eléctrico, fallas prematuras y nadie responde cuando surge un problema.',
+  'Sistemas que nunca se legalizan ante la distribuidora — no puedes inyectar excedentes y terminas pagando multas o sanciones.',
 ]
 
 const pillars = [
   {
     num: '01',
-    icon: 'fa-solid fa-search',
-    title: 'Auditoría Técnica y Control Previo Anticipado',
-    body: 'Revisión profunda en origen: partidas arancelarias, certificados de origen, facturas comerciales y regulaciones fitosanitarias antes de activar el contenedor en el buque. Reduce más del 90% de incidencias y retenciones en puerto de destino.',
+    icon: 'fa-solid fa-chart-line',
+    title: 'Análisis de consumo y diseño fotovoltaico de alta precisión',
+    body: 'Auditoría rigurosa del perfil de consumo, diseño personalizado de plantas solares residenciales, comerciales e industriales, dimensionamiento correcto (sin sobre ni sub-dimensionamiento) y servicios eléctricos especializados en baja, media y alta tensión.',
   },
   {
     num: '02',
-    icon: 'fa-solid fa-arrows-spin',
-    title: 'Sincronización Integral de la Cadena Multimodal',
-    body: 'Unificación directa de transporte internacional (marítimo, aéreo, terrestre), aduana, estiba y transporte local blindado con candados satelitales y escolta armada. Optimiza tiempos de tránsito terrestre hasta en un 32%.',
+    icon: 'fa-solid fa-battery-full',
+    title: 'Sistemas off-grid e híbridos para independencia y respaldo',
+    body: 'Bancos de baterías para desconexión total de la red pública o sistemas híbridos que cambian a energía solar almacenada en milisegundos durante cortes. Tu operación sigue encendida aunque la ciudad se apague.',
   },
   {
     num: '03',
-    icon: 'fa-solid fa-shield',
-    title: 'Blindaje de Flujo de Caja y Gestión de Riesgos',
-    body: 'Precalculación matemática de tasas y tributos para eliminar imprevistos financieros. Estructuración de pólizas de seguro al 100% del valor real de la mercancía. Convertimos la logística en un activo medible y de alto rendimiento.',
+    icon: 'fa-solid fa-scale-balanced',
+    title: 'Sistemas on-grid y sincronización legal bidireccional',
+    body: 'Planta solar conectada a la red, net metering y medidor bidireccional legalizado ante la distribuidora eléctrica. Inyecta tus excedentes de forma regulada y reduce tu factura hasta en un 90%.',
   },
 ]
 
 const testimonials = [
   {
-    quote: 'Necesitábamos que nuestra importación de maquinaria pesada estuviera liberada en máximo 5 días. La agencia anterior nos dejó un contenedor retenido 18 días por un error en el certificado de origen. Con Quick Solutions y su metodología IFAC, no solo liberaron en 48 horas, sino que además nos identificaron $12,000 en sobrecostos que estábamos pagando por rutas ineficientes.',
-    author: 'Ing. Ricardo Méndez',
-    role: 'Gerente de Logística — Corporación Metalúrgica',
+    quote: 'En la planta creíamos que poner paneles solares era solo comprar equipos e instalarlos. Solecap nos demostró que se trata de ingeniería de datos: analizaron nuestro consumo por hora, diseñaron el sistema correcto y superó las expectativas. Hoy la operación sigue estable aunque haya racionamiento y el costo energético cayó drásticamente.',
+    author: 'Ing. Roberto Vásquez',
+    role: 'Gerente de Planta — Industria Alimentaria del Norte',
   },
   {
-    quote: 'Creíamos que los retrasos y los gastos imprevistos eran el costo normal de hacer negocios internacionales. Quick Solutions nos demostró que estábamos equivocados. Hoy nuestra cadena de suministro opera con previsibilidad financiera absoluta y nuestros costos logísticos se redujeron un 28%.',
-    author: 'Carolina Santillán',
-    role: 'Directora de Operaciones — Industria Química',
+    quote: 'Pensé que la energía solar era un gasto sin retorno. Solecap diseñó un sistema on-grid con medidor bidireccional legalizado y hoy la factura de la planta se redujo casi un 80%. Cuando se fue la luz, el respaldo híbrido mantuvo nuestras líneas de producción encendidas sin perder un solo lote.',
+    author: 'María Fernanda León',
+    role: 'Directora de Operaciones — Textiles Andinos',
   },
   {
-    quote: 'Al principio dudaba porque nuestro volumen de importación es alto y no quería arriesgar la operación con un cambio de proveedor logístico. Jefferson y su equipo hicieron una auditoría gratuita que nos mostró $45,000 en ahorros potenciales. Eso nos convenció. Llevamos 3 años con ellos y cero retenciones.',
-    author: 'Andrés Montero',
-    role: 'CEO — Grupo Corporativo',
+    quote: 'Tenía un kit solar instalado por un tercero que nunca me legalizaron. La distribuidora me multó y en los apagones el sistema no servía. Osvaldo y su equipo rehicieron el diseño, instalaron respaldo con baterías y hoy tengo energía 24/7 con una factura mínima y todo en regla.',
+    author: 'Carlos Maldonado',
+    role: 'Propietario — Centro Comercial Plaza Norte',
   },
 ]
 
@@ -125,16 +126,16 @@ onUnmounted(() => {
 type Proof = { who: string; where: string; minutesAgo: number }
 
 const PROOFS: Proof[] = [
-  { who: 'Corporación Metalúrgica',       where: 'Guayaquil',     minutesAgo: 3 },
-  { who: 'Industria Química del Sur',     where: 'Quito',         minutesAgo: 8 },
-  { who: 'Grupo Logístico del Pacífico',  where: 'Manta',         minutesAgo: 14 },
-  { who: 'Consorcio Alimenticio',         where: 'Guayaquil',     minutesAgo: 19 },
-  { who: 'Maquinaria Pesada S.A.',        where: 'Cuenca',        minutesAgo: 25 },
-  { who: 'Textiles Internacionales',      where: 'Quito',         minutesAgo: 31 },
-  { who: 'Petroindustria del Ecuador',    where: 'Esmeraldas',    minutesAgo: 38 },
-  { who: 'Laboratorios Farmacéuticos',    where: 'Guayaquil',     minutesAgo: 44 },
-  { who: 'Automotriz Andina',            where: 'Quito',         minutesAgo: 50 },
-  { who: 'Grupo Corporativo M&B',         where: 'Guayaquil',     minutesAgo: 57 },
+  { who: 'Industria Alimentaria del Norte', where: 'Guayaquil',     minutesAgo: 3 },
+  { who: 'Textiles Andinos',                where: 'Quito',         minutesAgo: 8 },
+  { who: 'Centro Comercial Plaza Norte',    where: 'Manta',         minutesAgo: 14 },
+  { who: 'Hotel Libertador',                where: 'Guayaquil',     minutesAgo: 19 },
+  { who: 'Constructora Pacífico',           where: 'Cuenca',        minutesAgo: 25 },
+  { who: 'Cadena de Frío Polar',            where: 'Quito',         minutesAgo: 31 },
+  { who: 'Plásticos del Ecuador',           where: 'Esmeraldas',    minutesAgo: 38 },
+  { who: 'Clínica del Sol',                 where: 'Guayaquil',     minutesAgo: 44 },
+  { who: 'Agroexportadora San Pablo',       where: 'Quito',         minutesAgo: 50 },
+  { who: 'Inmobiliaria Torres del Río',     where: 'Guayaquil',     minutesAgo: 57 },
 ]
 
 const proofVisible = ref(false)
@@ -181,15 +182,15 @@ const dismissProof = () => {
   <div class="funnel">
 
     <header class="funnel__topbar">
-      <h2 class="funnel__logo-text">QUICK SOLUTIONS</h2>
-      <p class="funnel__logo-sub">Arquitectos de la Cadena de Suministro</p>
+      <h2 class="funnel__logo-text">SOLECAP SOLAR</h2>
+      <p class="funnel__logo-sub">Ingeniería Fotovoltaica de Alto Rendimiento</p>
     </header>
 
     <div class="funnel__urgency" role="banner">
       <div class="funnel__urgency-info">
         <span class="funnel__urgency-dot" aria-hidden="true" />
         <i class="fa-solid fa-bolt funnel__urgency-icon" aria-hidden="true"></i>
-        <span class="funnel__urgency-text">CUPOS PARA <strong>AUDITORÍA LOGÍSTICA GRATUITA</strong> — Cierran en:</span>
+        <span class="funnel__urgency-text">CUPOS PARA <strong>VALORACIÓN TÉCNICA GRATIS</strong> — Cierran en:</span>
         <div class="funnel__timer" aria-live="polite" aria-label="Tiempo restante">
           <span class="funnel__timer-block"><strong>{{ hours }}</strong><small>h</small></span>
           <span class="funnel__timer-sep" aria-hidden="true">:</span>
@@ -201,10 +202,10 @@ const dismissProof = () => {
       <button
         type="button"
         class="funnel__urgency-cta"
-        aria-label="Agendar auditoría logística"
+        aria-label="Agendar valoración técnica solar"
         @click="openModal()"
       >
-        AGENDAR MI AUDITORÍA
+        AGENDAR MI VALORACIÓN
         <span aria-hidden="true">→</span>
       </button>
     </div>
@@ -220,7 +221,7 @@ const dismissProof = () => {
             <span>{{ currentProof.where }}</span>
           </p>
           <p class="funnel__proof-text">
-            Acaba de agendar una <strong>auditoría logística</strong>
+            Acaba de agendar una <strong>valoración técnica solar</strong>
           </p>
           <p class="funnel__proof-meta">
             <i class="fa-solid fa-clock" aria-hidden="true"></i>
@@ -242,56 +243,56 @@ const dismissProof = () => {
       <div class="funnel__container">
 
         <p class="funnel__eyebrow">
-          <i class="fa-solid fa-ship" aria-hidden="true"></i>
-          Ingeniería de la Cadena de Suministro
+          <i class="fa-solid fa-sun" aria-hidden="true"></i>
+          Ingeniería Fotovoltaica de Alto Rendimiento
         </p>
 
         <h1 id="funnel-headline" class="funnel__headline">
-          Profesionaliza tu cadena de suministro y elimina las paradas no programadas con
-          <span class="funnel__headline-accent">ingeniería de datos y previsibilidad absoluta</span>
+          Elimina hasta el 90% de tu factura eléctrica y deja de pagar el
+          <span class="funnel__headline-accent">impuesto invisible del monopolio energético</span>
         </h1>
 
         <p class="funnel__hero-sub">
-          Descubre cómo Quick Solutions transforma la logística internacional de grandes corporaciones
-          con su metodología IFAC (Ingeniería de Flujo Aduanero Continuo), eliminando retenciones,
-          sobrecostos e imprevistos que paralizan tu operación y destruyen tu margen.
+          Descubre cómo Solecap Solar rompe la dependencia de la red pública con ingeniería
+          fotovoltaica de precisión para empresas, industrias y residencias de alto consumo en
+          Ecuador. Diseño a medida, materiales certificados y legalización completa ante la
+          distribuidora eléctrica.
         </p>
 
         <ul class="funnel__benefits" role="list">
           <li class="funnel__benefit">
             <i class="fa-solid fa-check-circle" aria-hidden="true"></i>
-            Sin retenciones de contenedores por errores de clasificación arancelaria
+            Diseño fotovoltaico basado en tu consumo real, sin sobre- ni sub-dimensionamiento
           </li>
           <li class="funnel__benefit">
             <i class="fa-solid fa-check-circle" aria-hidden="true"></i>
-            Sin sobrecostos ocultos ni reclasificaciones de última hora
+            Sistemas on-grid legalizados con medidor bidireccional ante la distribuidora
           </li>
           <li class="funnel__benefit">
             <i class="fa-solid fa-check-circle" aria-hidden="true"></i>
-            Sin capital de trabajo paralizado por demoras logísticas evitables
+            Respaldos híbridos y off-grid que mantienen tu operación encendida en los apagones
           </li>
           <li class="funnel__benefit">
             <i class="fa-solid fa-check-circle" aria-hidden="true"></i>
-            Con previsibilidad financiera absoluta y blindaje corporativo real
+            Instalación por ingenieros eléctricos con materiales certificados y garantía real
           </li>
         </ul>
 
         <div class="funnel__urgency-callout" role="note">
           <i class="fa-solid fa-fire" aria-hidden="true"></i>
-          <span>Para <strong>tomadores de decisiones</strong> que entienden la logística como una <strong>palanca financiera estratégica</strong> — no para quienes buscan el tramitador más barato.</span>
+          <span>Para <strong>tomadores de decisiones</strong> que entienden la energía como una <strong>palanca financiera estratégica</strong> — no para quienes buscan el instalador más barato.</span>
         </div>
 
         <div class="funnel__vsl-wrap">
-          <div class="funnel__vsl" @click="openModal()" role="button" aria-label="Ver video" tabindex="0">
+          <div class="funnel__vsl" role="button" aria-label="Ver video" tabindex="0" @keydown.enter="openModal()">
             <div class="funnel__vsl-bg">
-              <img src="https://fast.wistia.com/embed/medias/bivr0yu5qp/swatch" class="funnel__vsl-thumb" alt="" />
-              <div class="funnel__vsl-blur-overlay"></div>
+              <wistia-player media-id="mci3u9tvim" aspect="1.7777777777777777"></wistia-player>
             </div>
-            <div class="funnel__vsl-overlay">
+            <div class="funnel__vsl-overlay" @click="openModal()">
               <div class="funnel__vsl-play">
                 <i class="fa-solid fa-play" aria-hidden="true"></i>
               </div>
-              <p class="funnel__vsl-caption">Mira el video y descubre cómo la ingeniería de datos transforma tu cadena de suministro</p>
+              <p class="funnel__vsl-caption">Mira el video y descubre cómo la ingeniería fotovoltaica reduce tu factura eléctrica</p>
             </div>
           </div>
         </div>
@@ -299,7 +300,7 @@ const dismissProof = () => {
         <div class="funnel__cta-wrap">
           <button class="funnel__cta-btn" @click="openModal()">
             <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
-            AGENDAR AUDITORÍA LOGÍSTICA GRATIS
+            AGENDAR MI VALORACIÓN TÉCNICA GRATIS
           </button>
           <p class="funnel__cta-sub">
             <i class="fa-solid fa-lock" aria-hidden="true"></i>
@@ -329,12 +330,12 @@ const dismissProof = () => {
       <div class="funnel__container">
         <p class="funnel__section-label">¿Te identificas con esto?</p>
         <h2 id="problem-heading" class="funnel__section-title">
-          El mito corporativo de que los retrasos e imprevistos son "normales"
+          El mito de que pagar facturas altas y sufrir apagones es "normal"
         </h2>
         <p class="funnel__problem-intro">
-          Contratar a un "tramitador aduanero reactivo" no es un ahorro — es un pasivo que pagas
-          en producción detenida, capital paralizado y penalizaciones de clientes. Esto es lo que
-          realmente estás pagando:
+          Comprar un kit solar genérico o contratar a un instalador informal no es un ahorro — es un
+          pasivo que pagas en facturas elevadas, multas, fallas y energía que se va cuando más la
+          necesitas. Esto es lo que realmente estás pagando:
         </p>
         <div class="funnel__problem-grid">
           <div v-for="(item, i) in before" :key="i" class="funnel__problem-item">
@@ -350,23 +351,22 @@ const dismissProof = () => {
 
     <section class="funnel__method" aria-labelledby="method-heading">
       <div class="funnel__container">
-        <p class="funnel__section-label">La metodología IFAC</p>
+        <p class="funnel__section-label">Metodología Solecap Solar</p>
         <h2 id="method-heading" class="funnel__section-title">
-          Tres pilares de ingeniería de flujo aduanero continuo
+          Tres pilares de ingeniería fotovoltaica de alto rendimiento
         </h2>
 
         <div class="funnel__pillar-card">
           <div class="funnel__pillar-num" aria-hidden="true">01</div>
           <div class="funnel__pillar-content">
             <div class="funnel__pillar-icon" aria-hidden="true">
-              <i class="fa-solid fa-search"></i>
+              <i class="fa-solid fa-chart-line"></i>
             </div>
-            <h3 class="funnel__pillar-title">Auditoría Técnica y Control Previo Anticipado</h3>
+            <h3 class="funnel__pillar-title">Análisis de consumo y diseño fotovoltaico de alta precisión</h3>
             <p class="funnel__pillar-body">
-              No esperamos a que el contenedor llegue a puerto para revisar la documentación.
-              Analizamos en origen cada partida arancelaria, certificado y factura antes de que
-              la carga se active en el buque. Resultado: más del 90% de reducción de incidencias
-              y retenciones aduaneras.
+              No instalamos paneles a ojo. Analizamos tu histórico de consumo, picos de demanda,
+              horarios de uso y estructura eléctrica para diseñar una planta solar a medida,
+              correctamente dimensionada y compatible con servicios en baja, media y alta tensión.
             </p>
           </div>
         </div>
@@ -375,14 +375,13 @@ const dismissProof = () => {
           <div class="funnel__pillar-num" aria-hidden="true">02</div>
           <div class="funnel__pillar-content">
             <div class="funnel__pillar-icon" aria-hidden="true">
-              <i class="fa-solid fa-arrows-spin"></i>
+              <i class="fa-solid fa-battery-full"></i>
             </div>
-            <h3 class="funnel__pillar-title">Sincronización Integral de la Cadena Multimodal</h3>
+            <h3 class="funnel__pillar-title">Sistemas off-grid e híbridos para independencia y respaldo</h3>
             <p class="funnel__pillar-body">
-              Unificamos transporte internacional (marítimo, aéreo, terrestre), despacho aduanero,
-              estiba y transporte local blindado con candados satelitales y escolta armada.
-              Un solo punto de control para toda la cadena. Optimizamos tiempos de tránsito
-              terrestre hasta en un 32%.
+              Diseñamos bancos de baterías que te permiten desconectarte por completo de la red
+              pública, o sistemas híbridos que cambian automáticamente a energía solar almacenada
+              en milisegundos durante cortes y racionamientos.
             </p>
           </div>
         </div>
@@ -391,14 +390,13 @@ const dismissProof = () => {
           <div class="funnel__pillar-num" aria-hidden="true">03</div>
           <div class="funnel__pillar-content">
             <div class="funnel__pillar-icon" aria-hidden="true">
-              <i class="fa-solid fa-shield"></i>
+              <i class="fa-solid fa-scale-balanced"></i>
             </div>
-            <h3 class="funnel__pillar-title">Blindaje de Flujo de Caja y Gestión de Riesgos</h3>
+            <h3 class="funnel__pillar-title">Sistemas on-grid y sincronización legal bidireccional</h3>
             <p class="funnel__pillar-body">
-              Precalculamos matemáticamente cada tasa y tributo para eliminar imprevistos financieros.
-              Estructuramos pólizas de seguro al 100% del valor real de la mercancía. Tu logística
-              deja de ser un centro de costo imprevisible y se convierte en un activo medible
-              de alto rendimiento.
+              Conectamos tu planta a la red con net metering y medidor bidireccional, gestionando
+              toda la legalización ante la distribuidora eléctrica. Inyecta tus excedentes de forma
+              regulada y convierte tu techo o terreno en un activo rentable.
             </p>
           </div>
         </div>
@@ -409,7 +407,7 @@ const dismissProof = () => {
       <div class="funnel__container">
         <p class="funnel__section-label">Casos de éxito</p>
         <h2 id="testimonials-heading" class="funnel__section-title">
-          Lo que dicen quienes ya confiaron en Quick Solutions
+          Lo que dicen quienes ya confiaron en Solecap Solar
         </h2>
 
         <div class="funnel__test-carousel">
@@ -458,21 +456,21 @@ const dismissProof = () => {
         </div>
         <div class="funnel__authority-content">
           <p class="funnel__authority-eyebrow">Líder y Fundador</p>
-          <h2 id="authority-heading" class="funnel__authority-name">Jefferson Bazán</h2>
-          <p class="funnel__authority-role">Arquitecto de la Cadena de Suministro — Ingeniería de Datos</p>
+          <h2 id="authority-heading" class="funnel__authority-name">Osvaldo Alvarado</h2>
+          <p class="funnel__authority-role">Ingeniero Fotovoltaico — Especialista en sistemas on-grid, off-grid e híbridos</p>
           <p class="funnel__authority-bio">
-            En los inicios, operábamos como el 99% de las agencias: reactivos. Hasta que una gran
-            industria metalúrgica sufrió la retención de maquinaria pesada por casi un mes debido a
-            un error milimétrico del broker en el certificado de origen. Su gerente general me dijo:
-            <strong>"No necesito un bombero que me cobre por apagar el incendio cuando mi fábrica ya
-            está parada. Necesito un socio estratégico que evite que el incendio ocurra."</strong>
-            Eso cambió todo. Hoy la metodología IFAC es la respuesta a esa sentencia.
+            Durante años trabajé en el sector eléctrico convencional. El punto de inflexión llegó
+            cuando vi a un cliente invertir su capital en un kit solar barato y genérico: falló
+            durante el racionamiento, no tenía respaldo real y, para colmo, la distribuidora lo
+            multó porque el sistema nunca fue legalizado. Esa experiencia creó la metodología
+            Solecap Solar: diseño con datos, instalación por ingenieros calificados y
+            <strong>entrega "llave en mano" con legalización ante la distribuidora incluida</strong>.
           </p>
           <ul class="funnel__authority-creds" role="list">
-            <li><i class="fa-solid fa-check-circle" aria-hidden="true"></i> Especialista en ingeniería de flujo aduanero continuo</li>
-            <li><i class="fa-solid fa-check-circle" aria-hidden="true"></i> Certificación en gestión de cadenas multimodales internacionales</li>
-            <li><i class="fa-solid fa-check-circle" aria-hidden="true"></i> Gestión integral: de la auditoría en origen al blindaje financiero</li>
-            <li><i class="fa-solid fa-check-circle" aria-hidden="true"></i> Solo acepto 5 nuevas cuentas corporativas al mes</li>
+            <li><i class="fa-solid fa-check-circle" aria-hidden="true"></i> Ingeniería eléctrica con especialización en fotovoltaica y sistemas de respaldo</li>
+            <li><i class="fa-solid fa-check-circle" aria-hidden="true"></i> Diseño y legalización de plantas solares on-grid con medidor bidireccional</li>
+            <li><i class="fa-solid fa-check-circle" aria-hidden="true"></i> Metodología "llave en mano": del análisis de consumo a la operación legalizada</li>
+            <li><i class="fa-solid fa-check-circle" aria-hidden="true"></i> Solo acepto 5 nuevos proyectos al mes para garantizar calidad de ingeniería</li>
           </ul>
         </div>
       </div>
@@ -482,24 +480,24 @@ const dismissProof = () => {
       <div class="funnel__container">
         <div class="funnel__scarcity-badge">
           <i class="fa-solid fa-gem" aria-hidden="true"></i>
-          Atención personalizada de Jefferson Bazán
+          Atención personalizada de Osvaldo Alvarado
         </div>
         <h2 id="scarcity-heading" class="funnel__scarcity-title">
-          Solo aceptamos <span class="funnel__scarcity-accent">5 nuevos clientes corporativos al mes</span>
+          Solo aceptamos <span class="funnel__scarcity-accent">5 nuevos proyectos al mes</span>
         </h2>
         <p class="funnel__scarcity-sub">
-          Para garantizar el nivel de análisis y personalización que nos distingue, cada cliente
-          pasa por la revisión directa de nuestro equipo de ingenieros senior. Cuando se llenan
-          los 5 cupos, el resto espera al siguiente mes.
+          Para garantizar el nivel de análisis, diseño y supervisión que nos distingue, cada proyecto
+          pasa por revisión directa de nuestro equipo de ingeniería. Cuando se llenan los 5 cupos,
+          el resto espera al siguiente mes.
         </p>
         <p class="funnel__scarcity-cta-text">
-          Agenda hoy tu <strong>Sesión de Diagnóstico de Auditoría Logística y Aduanera Completa</strong>
-          sin costo — 30 minutos en los que analizaremos tu matriz de costos, partidas arancelarias
-          y rutas logísticas para identificar ahorros y riesgos ocultos.
+          Agenda hoy tu <strong>Valoración Técnica Solar Gratis</strong>
+          sin costo — 30 minutos en los que analizaremos tu consumo, tu espacio y tu situación
+          eléctrica para diseñar una propuesta clara de ahorro y respaldo.
         </p>
         <button class="funnel__cta-btn funnel__cta-btn--final" @click="openModal()">
           <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
-          AGENDAR MI AUDITORÍA LOGÍSTICA GRATIS
+          AGENDAR MI VALORACIÓN TÉCNICA GRATIS
         </button>
         <p class="funnel__cta-sub">
           <i class="fa-solid fa-lock" aria-hidden="true"></i>
@@ -510,14 +508,14 @@ const dismissProof = () => {
 
     <footer class="funnel__footer">
       <div class="funnel__container funnel__footer-inner">
-        <h2 class="funnel__footer-logo-text">QUICK SOLUTIONS</h2>
-        <p class="funnel__footer-desc">Arquitectos de la Cadena de Suministro</p>
+        <h2 class="funnel__footer-logo-text">SOLECAP SOLAR</h2>
+        <p class="funnel__footer-desc">Ingeniería Fotovoltaica de Alto Rendimiento</p>
         <nav class="funnel__footer-links" aria-label="Legal">
           <RouterLink to="/politicas-privacidad">Política de Privacidad</RouterLink>
           <RouterLink to="/aviso-legal">Aviso Legal</RouterLink>
         </nav>
         <p class="funnel__footer-copy">
-          © {{ new Date().getFullYear() }} Quick Solutions. Todos los derechos reservados.
+          © {{ new Date().getFullYear() }} Solecap Solar. Todos los derechos reservados.
         </p>
       </div>
     </footer>
@@ -941,26 +939,13 @@ const dismissProof = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-}
+  pointer-events: none;
 
-.funnel__vsl-thumb {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: blur(8px) brightness(0.6);
-  transform: scale(1.1);
-  transition: filter 0.4s ease, transform 0.4s ease, brightness 0.4s ease;
-
-  .funnel__vsl:hover & { filter: blur(4px) brightness(0.75); transform: scale(1.05); }
-}
-
-.funnel__vsl-blur-overlay {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at center, rgba(colors.$OS-NAVY, 0.2) 0%, rgba(colors.$OS-NAVY, 0.6) 100%);
-  z-index: 1;
+  wistia-player {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
 }
 
 .funnel__vsl-overlay {
@@ -972,30 +957,36 @@ const dismissProof = () => {
   justify-content: center;
   gap: 1.25rem;
   z-index: 2;
+  cursor: pointer;
 }
 
 .funnel__vsl-play {
   width: 76px;
   height: 76px;
   border-radius: 50%;
-  background: #ffffff;
+  background: rgba(#ffffff, 0.95);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
-  transition: transform 0.2s ease;
-  .funnel__vsl:hover & { transform: scale(1.1); }
+  box-shadow:
+    0 4px 24px rgba(0, 0, 0, 0.35),
+    0 0 0 4px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  .funnel__vsl:hover & { transform: scale(1.1); box-shadow: 0 6px 32px rgba(0, 0, 0, 0.45), 0 0 0 4px rgba(0, 0, 0, 0.15); }
   i { color: colors.$OS-RED; font-size: 1.7rem; margin-left: 5px; }
 }
 
 .funnel__vsl-caption {
   color: #ffffff;
-  font-size: 0.88rem;
-  font-weight: 600;
+  font-size: 0.9rem;
+  font-weight: 700;
   text-align: center;
-  padding: 0 2rem;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  padding: 0.5rem 1.25rem;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.8);
   max-width: 420px;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 999px;
+  backdrop-filter: blur(4px);
 }
 
 .funnel__cta-wrap {

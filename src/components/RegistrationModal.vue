@@ -3,6 +3,7 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { parsePhoneNumberFromString, getCountries, getCountryCallingCode, AsYouType } from 'libphonenumber-js'
 import { useRouter } from 'vue-router'
 import { getStoredFbParams } from '@/utils/fbclid'
+import { trackMeta } from '@/utils/capi'
 const router = useRouter()
 
 const props = defineProps<{ open: boolean }>()
@@ -76,7 +77,7 @@ const urgencyOpts: { value: Exclude<Urgency, ''>; label: string; sub: string; ho
 ]
 
 function calcTags(urgency: Urgency): string[] {
-  const base = ['quicksolutions', 'funnel-registro']
+  const base = ['solecapsolar', 'funnel-registro']
   if (urgency === 'inmediato')    return [...base, 'urgente', 'contrato-inmediato']
   if (urgency === 'proximos')     return [...base, 'urgencia-media']
   if (urgency === 'planificando') return [...base, 'planificando']
@@ -89,7 +90,7 @@ function buildNote(f: typeof form.value, country: string, pageDuration: number):
   const secs = pageDuration % 60
   return [
     '━━━━━━━━━━━━━━━━━━━━━━━━',
-    'QUICK SOLUTIONS — Registro Inicial',
+    'SOLECAP SOLAR — Registro Inicial',
     '━━━━━━━━━━━━━━━━━━━━━━━━',
     `👤 ${f.nombre} ${f.apellido}`,
     `📧 ${f.email}`,
@@ -223,24 +224,34 @@ const handleSubmit = async () => {
     notas: buildNote(form.value, selectedCountry.value.name, pageDur),
     nota: buildNote(form.value, selectedCountry.value.name, pageDur),
     pageDuration: pageDur,
-    source: 'quicksolutions-web',
+    source: 'solecapsolar-web',
     timestamp: new Date().toISOString(),
     event_id: leadEventId,
     ...getStoredFbParams(),
   }
 
-  console.info('[Quick Solutions Registro]', payload)
+  console.info('[Solecap Solar Registro]', payload)
 
-  const webhookUrl = import.meta.env.VITE_WEBHOOK_REGISTRO ?? 'https://services.leadconnectorhq.com/hooks/AIfaQhtY6ww2dKc5xq8r/webhook-trigger/EHeiuQ0FuekJ68p7JWbd'
+  const webhookUrl = import.meta.env.VITE_WEBHOOK_REGISTRO ?? 'https://services.leadconnectorhq.com/hooks/dsDJIvLtfPylqdpLiZWF/webhook-trigger/p5fTyvEJOjffD9N8tFom'
   await fetch(webhookUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   }).catch(() => {})
 
-  ;(window as any).fbq?.('track', 'Lead',
+  trackMeta(
+    'Lead',
     { content_name: 'registro-inicial' },
-    { eventID: leadEventId }
+    {
+      eventID: leadEventId,
+      userData: {
+        email: payload.email,
+        phone: payload.telefono,
+        firstName: payload.nombre,
+        lastName: payload.apellido,
+        country: 'ec',
+      },
+    }
   )
 
   localStorage.setItem('os_contact', JSON.stringify({
@@ -251,7 +262,15 @@ const handleSubmit = async () => {
     telefono: parsedPhoneE164.value,
     timestamp: Date.now(),
   }))
-  ;(window as any).fbq?.('track', 'CompleteRegistration')
+  trackMeta('CompleteRegistration', { content_name: 'registro-completado' }, {
+    userData: {
+      email: payload.email,
+      phone: payload.telefono,
+      firstName: payload.nombre,
+      lastName: payload.apellido,
+      country: 'ec',
+    },
+  })
 
   submitting.value = false
   emit('close')
@@ -305,8 +324,8 @@ watch(dropdownOpen, open => {
           </button>
 
           <div class="rmodal__header">
-            <p class="rmodal__eyebrow">Auditoría logística gratuita</p>
-            <h2 id="rmodal-title" class="rmodal__title">Agenda tu auditoría<br><span class="rmodal__title-accent">sin costo</span></h2>
+            <p class="rmodal__eyebrow">Valoración técnica gratuita</p>
+            <h2 id="rmodal-title" class="rmodal__title">Descubre cuánto reducirás<br><span class="rmodal__title-accent">en tu planilla de luz</span></h2>
             <p class="rmodal__subtitle">Cupos limitados — completa tus datos y accede al video exclusivo.</p>
           </div>
 
@@ -422,7 +441,7 @@ watch(dropdownOpen, open => {
             <div class="rmodal__field rmodal__field--urgency" :class="{ 'has-error': touched.urgencia && errors.urgencia }">
               <label class="rmodal__urgency-label">
                 <i class="fa-solid fa-bolt" aria-hidden="true"></i>
-                ¿Cuándo necesitas optimizar tu cadena de suministro?
+                ¿Cuándo necesitas reducir tu planilla de luz?
               </label>
               <div class="rmodal__urgency-opts" role="radiogroup">
                 <label
@@ -453,14 +472,14 @@ watch(dropdownOpen, open => {
               <template v-else>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
               </template>
-              {{ submitting ? 'Enviando...' : 'ACCEDER AL VIDEO' }}
+              {{ submitting ? 'Enviando...' : 'VER MI PROYECCIÓN SOLAR' }}
             </button>
 
             <p class="rmodal__legal">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
               </svg>
-              100% gratuito · Sin compromiso · Tus datos están seguros
+              100% gratuito · Sin compromiso · Diseño personalizado
             </p>
 
           </form>

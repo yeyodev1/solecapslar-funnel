@@ -16,11 +16,11 @@ const props = defineProps({
 
     <h1 class="booked-hero__title">
       <template v-if="props.contactName">¡Listo, {{ props.contactName }}!</template>
-      <template v-else>¡Tu diagnóstico está confirmado!</template>
+      <template v-else>¡Tu valoración está confirmada!</template>
     </h1>
 
     <p class="booked-hero__subtitle">
-      Tu sesión de diagnóstico estructural con Aluvicopp ha sido agendada correctamente.
+      Tu sesión de valoración técnica con Solecap Solar ha sido agendada correctamente.
       En breve recibirás todos los detalles.
     </p>
   </section>

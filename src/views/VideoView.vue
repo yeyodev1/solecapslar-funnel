@@ -1,64 +1,46 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
 import CalendarModal from '@/components/CalendarModal.vue'
-import { trackStage, generateEventId } from '@/utils/ghl'
-import { useContactStore } from '@/stores/contact'
+import { trackMeta } from '@/utils/capi'
+import { trackStage } from '@/utils/ghl'
 
-const contactStore = useContactStore()
+const router = useRouter()
+
+const VIDEO_DURATION_SECONDS = import.meta.env.DEV ? 3 : 120
+const COUNTDOWN_SECONDS = VIDEO_DURATION_SECONDS
+
 const calendarOpen = ref(false)
-const captureOpen = ref(false)
-const captureForm = ref({ nombre: '', apellido: '', empresa: '', email: '', telefono: '' })
-const captureErrors = ref<Record<string, string>>({})
-const captureTouched = ref<Record<string, boolean>>({})
-const captureSubmitting = ref(false)
-
-const validateCapture = () => {
-  const e: Record<string, string> = {}
-  if (captureForm.value.nombre.trim().length < 2) e.nombre = 'Ingresa tu nombre'
-  if (captureForm.value.apellido.trim().length < 2) e.apellido = 'Ingresa tu apellido'
-  if (captureForm.value.empresa.trim().length < 2) e.empresa = 'Ingresa el nombre de tu empresa'
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(captureForm.value.email.trim())) e.email = 'Email inválido'
-  if (captureForm.value.telefono.trim().length < 7) e.telefono = 'Teléfono inválido'
-  captureErrors.value = e
-  return Object.keys(e).length === 0
-}
-
-const submitCapture = async () => {
-  captureTouched.value = { nombre: true, apellido: true, empresa: true, email: true, telefono: true }
-  if (!validateCapture()) return
-  captureSubmitting.value = true
-
-  contactStore.save({
-    nombre: captureForm.value.nombre.trim(),
-    apellido: captureForm.value.apellido.trim(),
-    negocio: captureForm.value.empresa.trim(),
-    email: captureForm.value.email.trim().toLowerCase(),
-    telefono: captureForm.value.telefono.trim(),
-  })
-
-  const c = contactStore.get()
-  const leadEventId = generateEventId('lead_video')
-  trackStage('lead_capturado', {
-    nombre: c.nombre,
-    apellido: c.apellido,
-    negocio: c.negocio,
-    email: c.email,
-    telefono: c.telefono,
-    phone: c.telefono,
-    event_id: leadEventId,
-  })
-  ;(window as any).fbq?.('track', 'Lead', { content_name: 'video-gate' }, { eventID: leadEventId })
-  await new Promise(r => setTimeout(r, 600))
-  captureSubmitting.value = false
-  captureOpen.value = false
-  startTimer()
-}
-
-const IS_DEV = window.location.hostname === 'localhost'
-const COUNTDOWN_SECONDS = IS_DEV ? 3 : 120
-const secondsLeft = ref(COUNTDOWN_SECONDS)
 const ctaUnlocked = ref(false)
-let timer: ReturnType<typeof setInterval> | null = null
+const secondsLeft = ref(COUNTDOWN_SECONDS)
+let countdownInterval: ReturnType<typeof setInterval> | null = null
+
+const captureOpen = ref(false)
+const captureSubmitting = ref(false)
+const captureForm = ref({
+  nombre: '',
+  apellido: '',
+  negocio: '',
+  email: '',
+  telefono: '',
+})
+const captureTouched = ref({
+  nombre: false,
+  apellido: false,
+  negocio: false,
+  email: false,
+  telefono: false,
+})
+
+const captureErrors = computed(() => {
+  const errors: Record<string, string> = {}
+  if (!captureForm.value.nombre.trim()) errors.nombre = 'Ingresa tu nombre'
+  if (!captureForm.value.apellido.trim()) errors.apellido = 'Ingresa tu apellido'
+  if (!captureForm.value.negocio.trim()) errors.negocio = 'Ingresa tu negocio'
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(captureForm.value.email)) errors.email = 'Ingresa un email válido'
+  if (captureForm.value.telefono.trim().length < 7) errors.telefono = 'Ingresa un teléfono válido'
+  return errors
+})
 
 const formattedTime = () => {
   const m = Math.floor(secondsLeft.value / 60)
@@ -66,68 +48,235 @@ const formattedTime = () => {
   return `${m}:${s.toString().padStart(2, '0')}`
 }
 
-const startTimer = () => {
-  timer = setInterval(() => {
+const startCountdown = () => {
+  if (countdownInterval) return
+  countdownInterval = setInterval(() => {
     if (secondsLeft.value > 0) {
       secondsLeft.value--
     } else {
       ctaUnlocked.value = true
-      ;(window as any).fbq?.('track', 'CompleteRegistration', { content_name: 'video-completado' })
-      if (timer) clearInterval(timer)
+      if (countdownInterval) clearInterval(countdownInterval)
+      countdownInterval = null
     }
   }, 1000)
 }
 
+const savedContact = localStorage.getItem('os_contact')
+let parsedContact: Record<string, string> | null = null
+if (savedContact) {
+  try {
+    parsedContact = JSON.parse(savedContact)
+  } catch {
+    parsedContact = null
+  }
+}
+
+const requiresCapture = !parsedContact || !parsedContact.email
+
 onMounted(() => {
-  const c = contactStore.get()
-  const hasContact = !!c.email && !!c.nombre
-  if (!hasContact) {
+  trackMeta('ViewContent', {
+    content_name: 'VSL Video Page',
+    content_category: 'video',
+    content_ids: ['vsl-solar'],
+  })
+
+  if (requiresCapture) {
     captureOpen.value = true
   } else {
-    ;(window as any).fbq?.('track', 'ViewContent', { content_name: 'video-vsl' })
-    startTimer()
+    startCountdown()
+    initWistiaPlayer()
   }
 })
 
-onUnmounted(() => { if (timer) clearInterval(timer) })
+onBeforeUnmount(() => {
+  if (countdownInterval) clearInterval(countdownInterval)
+})
+
+const submitCapture = async () => {
+  captureTouched.value = { nombre: true, apellido: true, negocio: true, email: true, telefono: true }
+  if (Object.keys(captureErrors.value).length > 0) return
+
+  captureSubmitting.value = true
+  const payload = {
+    ...captureForm.value,
+    timestamp: new Date().toISOString(),
+    page: 'video-capture',
+    source: 'solecap-solar-funnel',
+  }
+
+  try {
+    const webhookUrl = import.meta.env.VITE_WEBHOOK_REGISTRO
+    if (webhookUrl) {
+      await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+    }
+  } catch {
+    // fail silently; localStorage is the source of truth
+  }
+
+  localStorage.setItem('os_contact', JSON.stringify({
+    nombre: captureForm.value.nombre,
+    apellido: captureForm.value.apellido,
+    negocio: captureForm.value.negocio,
+    email: captureForm.value.email,
+    telefono: captureForm.value.telefono,
+    timestamp: Date.now(),
+  }))
+
+  trackMeta('CompleteRegistration', {
+    content_name: 'Video Capture Form',
+    status: true,
+  })
+
+  trackStage('video_capture', {
+    email: captureForm.value.email,
+    phone: captureForm.value.telefono,
+    firstName: captureForm.value.nombre,
+    lastName: captureForm.value.apellido,
+    negocio: captureForm.value.negocio,
+  })
+
+  captureSubmitting.value = false
+  captureOpen.value = false
+  startCountdown()
+  initWistiaPlayer()
+}
+
+// Wistia player control
+const playerReady = ref(false)
+const isPlaying = ref(false)
+let wistiaEmbed: any = null
+
+const initWistiaPlayer = () => {
+  if (typeof window === 'undefined') return
+  const wq = (window as any)._wq
+  if (!wq) {
+    setTimeout(initWistiaPlayer, 200)
+    return
+  }
+
+  wq.push({
+    id: 'mci3u9tvim',
+    options: {
+      autoPlay: true,
+      muted: false,
+      controlsVisibleOnLoad: false,
+      playButton: false,
+      smallPlayButton: false,
+      playBar: false,
+      volumeControl: false,
+      fullscreenButton: false,
+      settingsControl: false,
+      seo: false,
+      videoFoam: false,
+      plugin: {
+        cropFill: { src: '//fast.wistia.com/labs/crop-fill/plugin.js' },
+      },
+    },
+    onReady: (video: any) => {
+      wistiaEmbed = video
+      playerReady.value = true
+
+      video.play().catch(() => {
+        // autoplay may be blocked; user can click play
+      })
+
+      video.bind('play', () => {
+        isPlaying.value = true
+        return video.unbind
+      })
+
+      video.bind('pause', () => {
+        isPlaying.value = false
+        return video.unbind
+      })
+
+      video.bind('seek', (_: any, data: any) => {
+        // block manual seeking: force back to last known time or start
+        const safeTime = data.lastTime || 0
+        video.time(safeTime)
+        return video.unbind
+      })
+
+      video.bind('end', () => {
+        secondsLeft.value = 0
+        ctaUnlocked.value = true
+        trackMeta('ViewContent', {
+          content_name: 'VSL Watched Complete',
+          content_category: 'video',
+          value: 1,
+        })
+        return video.unbind
+      })
+    },
+  })
+}
+
+const togglePlay = () => {
+  if (!wistiaEmbed) return
+  if (isPlaying.value) {
+    wistiaEmbed.pause()
+  } else {
+    wistiaEmbed.play()
+  }
+}
 </script>
 
 <template>
   <div class="vv-page">
-
     <header class="vv-topbar">
-      <h2 class="vv-topbar__logo-text">QUICK SOLUTIONS</h2>
+      <RouterLink to="/" class="vv-topbar__logo">
+        <i class="fa-solid fa-solar-panel" aria-hidden="true"></i>
+        <span>SOLECAP SOLAR</span>
+      </RouterLink>
     </header>
 
     <main class="vv-main">
-
-      <div class="vv-stepper" aria-label="Paso 1 de 2">
-        <span class="vv-stepper__pill">
-          <span class="vv-stepper__dot vv-stepper__dot--active" aria-current="step"></span>
+      <div class="vv-stepper">
+        <div class="vv-stepper__pill">
           <span class="vv-stepper__dot"></span>
-          <span class="vv-stepper__label">Paso 1 de 2</span>
-        </span>
+          <span class="vv-stepper__dot vv-stepper__dot--active"></span>
+          <span class="vv-stepper__label">Paso 2 de 3</span>
+        </div>
       </div>
 
       <section class="vv-headline">
         <p class="vv-eyebrow">
-          <i class="fa-solid fa-ship" aria-hidden="true"></i>
+          <i class="fa-solid fa-sun" aria-hidden="true"></i>
           Antes de agendar
         </p>
         <h1 class="vv-h1">
-          Descubre por qué las grandes corporaciones
-          <span class="vv-accent">eligen a Quick Solutions</span>
+          Descubre cómo las empresas líderes del Ecuador
+          <span class="vv-accent">eligen Solecap Solar</span>
         </h1>
         <p class="vv-subtitle">
-          Ve el video completo. Jefferson Bazán te explica cómo la metodología IFAC transforma tu
-          cadena de suministro con ingeniería de datos, eliminando retenciones, sobrecostos y
-          paralizaciones que destruyen tu margen operativo.
+          Ve el video completo. Osvaldo Alvarado te explica por qué un sistema solar bien diseñado
+          reduce tu factura eléctrica hasta un 95% y blinda tu empresa contra los aumentos de luz.
         </p>
       </section>
 
       <div class="vv-video-wrapper">
         <div class="vv-video-ratio">
-          <wistia-player media-id="bivr0yu5qp" aspect="1.7777777777777777"></wistia-player>
+          <wistia-player media-id="mci3u9tvim" aspect="1.7777777777777777"></wistia-player>
+
+          <button
+            v-if="playerReady"
+            class="vv-play-pill"
+            :class="{ 'vv-play-pill--playing': isPlaying }"
+            type="button"
+            aria-label="Pausar"
+            @click="togglePlay"
+          >
+            <i
+              class="fa-solid"
+              :class="isPlaying ? 'fa-pause' : 'fa-play'"
+              aria-hidden="true"
+            ></i>
+            <span>{{ isPlaying ? 'Pausar' : 'Reproducir' }}</span>
+          </button>
         </div>
       </div>
 
@@ -151,7 +300,7 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
           @click="calendarOpen = true"
         >
           <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
-          AGENDAR MI AUDITORÍA LOGÍSTICA
+          AGENDAR MI ASESORÍA SOLAR
         </button>
 
         <p class="vv-cta-sub">
@@ -169,23 +318,23 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
           </div>
           <div class="vv-authority__content">
             <p class="vv-authority__eyebrow">Líder y Fundador</p>
-            <h2 id="authority-heading" class="vv-authority__name">Jefferson Bazán</h2>
-            <p class="vv-authority__role">Arquitecto de la Cadena de Suministro — Ingeniería de Datos</p>
+            <h2 id="authority-heading" class="vv-authority__name">Osvaldo Alvarado</h2>
+            <p class="vv-authority__role">Ingeniero Fotovoltaico — Especialista en Autoconsumo Empresarial</p>
             <p class="vv-authority__bio">
-              Con más de 15 años de experiencia en logística internacional y gestión aduanera, me he
-              dedicado a transformar la manera en que las grandes corporaciones entienden su cadena
-              de suministro. Mi filosofía es simple: <strong>la imprevisibilidad logística es un
-              impuesto invisible que pagas en producción detenida y capital paralizado</strong>.
+              Con más de 15 años de experiencia en energía solar y proyectos de alto rendimiento,
+              he diseñado sistemas que transforman la operación de empresas en Ecuador.
+              Mi filosofía es simple: <strong>cada panel mal dimensionado es dinero que no
+              vuelve</strong>. Por eso en Solecap diseñamos con precisión técnica, no con promesas de
+              venta.
             </p>
             <ul class="vv-authority__creds" role="list">
-              <li><i class="fa-solid fa-check-circle" aria-hidden="true"></i> Especialista en ingeniería de flujo aduanero continuo</li>
-              <li><i class="fa-solid fa-check-circle" aria-hidden="true"></i> Certificación en gestión de cadenas multimodales internacionales</li>
-              <li><i class="fa-solid fa-check-circle" aria-hidden="true"></i> Gestión integral: de la auditoría en origen al blindaje financiero</li>
+              <li><i class="fa-solid fa-check-circle" aria-hidden="true"></i> Ingeniería fotovoltaica para empresas e industrias</li>
+              <li><i class="fa-solid fa-check-circle" aria-hidden="true"></i> Diseño a medida con análisis de consumo real</li>
+              <li><i class="fa-solid fa-check-circle" aria-hidden="true"></i> Acompañamiento técnico desde la auditoría hasta la puesta en marcha</li>
             </ul>
           </div>
         </div>
       </section>
-
     </main>
 
     <footer class="vv-footer">
@@ -193,9 +342,8 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
         <RouterLink to="/politicas-privacidad">Política de Privacidad</RouterLink>
         <RouterLink to="/aviso-legal">Aviso Legal</RouterLink>
       </nav>
-      <p class="vv-footer__copy">© {{ new Date().getFullYear() }} Quick Solutions. Todos los derechos reservados.</p>
+      <p class="vv-footer__copy">© {{ new Date().getFullYear() }} Solecap Solar. Todos los derechos reservados.</p>
     </footer>
-
   </div>
 
   <CalendarModal :open="calendarOpen" @close="calendarOpen = false" />
@@ -205,11 +353,11 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
       <div v-if="captureOpen" class="capture-overlay" role="dialog" aria-modal="true" aria-labelledby="capture-title">
         <div class="capture-modal">
           <div class="capture-modal__header">
-            <h2 class="capture-modal__logo-text">QUICK SOLUTIONS</h2>
+            <h2 class="capture-modal__logo-text">SOLECAP SOLAR</h2>
             <h2 id="capture-title" class="capture-modal__title">
               Antes de ver el video, <span>confirma tus datos</span>
             </h2>
-            <p class="capture-modal__sub">Para personalizar tu diagnóstico logístico</p>
+            <p class="capture-modal__sub">Para personalizar tu diagnóstico solar</p>
           </div>
           <form class="capture-modal__form" @submit.prevent="submitCapture" novalidate>
             <div class="capture-row">
@@ -224,10 +372,10 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
                 <span v-if="captureTouched.apellido && captureErrors.apellido" class="capture-field__error">{{ captureErrors.apellido }}</span>
               </div>
             </div>
-            <div class="capture-field" :class="{ error: captureTouched.empresa && captureErrors.empresa }">
-              <label>Tu empresa</label>
-              <input v-model="captureForm.empresa" type="text" placeholder="Ej: Importadora XYZ" @blur="captureTouched.empresa = true" />
-              <span v-if="captureTouched.empresa && captureErrors.empresa" class="capture-field__error">{{ captureErrors.empresa }}</span>
+            <div class="capture-field" :class="{ error: captureTouched.negocio && captureErrors.negocio }">
+              <label>Tu negocio</label>
+              <input v-model="captureForm.negocio" type="text" placeholder="Ej: Industria XYZ" @blur="captureTouched.negocio = true" />
+              <span v-if="captureTouched.negocio && captureErrors.negocio" class="capture-field__error">{{ captureErrors.negocio }}</span>
             </div>
             <div class="capture-field" :class="{ error: captureTouched.email && captureErrors.email }">
               <label>Email</label>
@@ -279,13 +427,18 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
   z-index: 100;
   box-shadow: 0 1px 8px rgba(0, 0, 0, 0.05);
 
-  &__logo-text {
+  &__logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
     font-family: fonts.$font-principal;
     font-weight: 800;
     font-size: 1.25rem;
     letter-spacing: 0.05em;
     color: colors.$OS-NAVY;
-    margin: 0;
+    text-decoration: none;
+
+    i { color: colors.$OS-ORANGE; }
   }
 }
 
@@ -355,7 +508,7 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
   letter-spacing: -0.025em;
 }
 
-.vv-accent { color: colors.$OS-RED; }
+.vv-accent { color: colors.$OS-ORANGE; }
 
 .vv-subtitle {
   font-size: 0.95rem;
@@ -381,11 +534,61 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
     height: 100%;
 
     &:not(:defined) {
-      background: center / contain no-repeat url('https://fast.wistia.com/embed/medias/bivr0yu5qp/swatch');
+      background: center / contain no-repeat url('https://fast.wistia.com/embed/medias/mci3u9tvim/swatch');
       display: block;
       filter: blur(5px);
       padding-top: 56.25%;
     }
+
+    ::part(play-button),
+    ::part(controls),
+    ::part(play-bar),
+    ::part(volume),
+    ::part(fullscreen),
+    ::part(settings) {
+      display: none !important;
+    }
+  }
+}
+
+.vv-play-pill {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(colors.$OS-DARK, 0.85);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 0.55rem 1.1rem;
+  font-family: fonts.$font-interface;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  transition: opacity 0.2s, transform 0.15s, background 0.2s;
+  z-index: 20;
+  opacity: 0.95;
+
+  i { font-size: 0.75rem; }
+
+  &:hover {
+    background: rgba(colors.$OS-DARK, 0.95);
+    transform: translateX(-50%) translateY(-1px);
+    opacity: 1;
+  }
+
+  &:active {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  &--playing {
+    opacity: 0.55;
+    &:hover { opacity: 1; }
   }
 }
 
@@ -434,7 +637,7 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  background: colors.$OS-RED;
+  background: colors.$OS-ORANGE;
   color: #ffffff;
   border: none;
   border-radius: 12px;
@@ -447,8 +650,8 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
   width: 100%;
   max-width: 420px;
   transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
-  box-shadow: 0 4px 20px rgba(204, 0, 0, 0.35);
-  &:hover { background: #AA0000; transform: translateY(-1px); box-shadow: 0 8px 28px rgba(204, 0, 0, 0.45); }
+  box-shadow: 0 4px 20px rgba(colors.$OS-ORANGE, 0.35);
+  &:hover { background: #D97706; transform: translateY(-1px); box-shadow: 0 8px 28px rgba(colors.$OS-ORANGE, 0.45); }
   &:active { transform: translateY(0); }
 }
 
@@ -604,7 +807,7 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
     color: colors.$OS-DARK;
     margin: 0 0 0.4rem;
     letter-spacing: -0.02em;
-    span { color: colors.$OS-RED; }
+    span { color: colors.$OS-ORANGE; }
   }
 
   &__sub {
@@ -665,7 +868,7 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  background: colors.$OS-RED;
+  background: colors.$OS-ORANGE;
   color: #ffffff;
   border: none;
   border-radius: 11px;
@@ -678,8 +881,8 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
   width: 100%;
   margin-top: 0.25rem;
   transition: background 0.2s, transform 0.15s;
-  box-shadow: 0 4px 16px rgba(204, 0, 0, 0.3);
-  &:hover:not(:disabled) { background: #AA0000; transform: translateY(-1px); }
+  box-shadow: 0 4px 16px rgba(colors.$OS-ORANGE, 0.3);
+  &:hover:not(:disabled) { background: #D97706; transform: translateY(-1px); }
   &:disabled { opacity: 0.6; cursor: not-allowed; }
 }
 </style>

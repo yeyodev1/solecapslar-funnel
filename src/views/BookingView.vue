@@ -1,21 +1,22 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { trackMeta } from '@/utils/capi'
 
 const router = useRouter()
 const iframeHeight = ref(1100)
 
-const BASE_URL = 'https://api.leadconnectorhq.com/widget/booking/bDoTPmyIA6ng4o5iqD9i'
+const BASE_URL = 'https://api.leadconnectorhq.com/widget/booking/FaFWdfpMQeN3RqhMrf4O'
 
 const calendarUrl = computed(() => {
   try {
     const stored = localStorage.getItem('os_contact')
     if (!stored) return BASE_URL
-    const { nombre, email, phone } = JSON.parse(stored)
+    const { nombre, email, telefono } = JSON.parse(stored)
     const params = new URLSearchParams()
     if (nombre) params.set('firstName', nombre)
     if (email) params.set('email', email)
-    if (phone) params.set('phone', phone)
+    if (telefono) params.set('phone', telefono)
     const qs = params.toString()
     return qs ? `${BASE_URL}?${qs}` : BASE_URL
   } catch {
@@ -26,7 +27,21 @@ const calendarUrl = computed(() => {
 const onMessage = (event: MessageEvent) => {
   if (Array.isArray(event.data) && event.data[0] === 'msgsndr-booking-complete') {
     localStorage.setItem('os_booked_at', String(Date.now()))
-    ;(window as any).fbq?.('track', 'CompleteRegistration', { content_name: 'cita-agendada' })
+    const contact = (() => {
+      try {
+        const raw = localStorage.getItem('os_contact')
+        return raw ? JSON.parse(raw) : {}
+      } catch { return {} }
+    })()
+    trackMeta('CompleteRegistration', { content_name: 'cita-agendada' }, {
+      userData: {
+        email: contact.email,
+        phone: contact.telefono,
+        firstName: contact.nombre,
+        lastName: contact.apellido,
+        country: 'ec',
+      },
+    })
     router.push('/cita-confirmada')
   }
   if (event.data?.type === 'booking-app' && typeof event.data.height === 'number') {
@@ -53,7 +68,7 @@ onUnmounted(() => window.removeEventListener('message', onMessage))
   <div class="booking">
 
     <header class="booking__topbar">
-      <h2 class="booking__logo-text">QUICK SOLUTIONS</h2>
+      <h2 class="booking__logo-text">SOLECAP SOLAR</h2>
     </header>
 
     <main class="booking__main">
@@ -76,17 +91,17 @@ onUnmounted(() => window.removeEventListener('message', onMessage))
 
       <section class="booking__heading">
         <p class="booking__eyebrow">
-          <i class="fa-solid fa-ship" aria-hidden="true"></i>
+          <i class="fa-solid fa-sun" aria-hidden="true"></i>
           Casi listo
         </p>
         <h1 class="booking__title">
           Elige el horario de tu
-          <span class="booking__title-accent">auditoría logística</span>
+          <span class="booking__title-accent">valoración técnica solar</span>
         </h1>
         <p class="booking__subtitle">
-          Una sesión de 30 minutos con el equipo de Quick Solutions para analizar tu matriz de costos
-          actual, partidas arancelarias y rutas logísticas. Identificaremos ahorros y riesgos ocultos
-          en tu cadena de suministro.
+          Una sesión de 30 minutos con el equipo de ingeniería de Solecap Solar. Analizaremos tu
+          histórico de consumo, tipo de propiedad y objetivos de independencia energética para
+          entregarte una proyección matemática exacta de ahorro mensual y anual.
         </p>
       </section>
 
@@ -94,11 +109,11 @@ onUnmounted(() => window.removeEventListener('message', onMessage))
         <iframe
           :src="calendarUrl"
           :style="{ height: iframeHeight + 'px' }"
-          title="Agenda tu auditoría con Quick Solutions"
+          title="Agenda tu valoración con Solecap Solar"
           class="calendar__iframe"
           frameborder="0"
           scrolling="no"
-          id="bDoTPmyIA6ng4o5iqD9i"
+          id="FaFWdfpMQeN3RqhMrf4O"
         ></iframe>
       </div>
 
@@ -109,7 +124,7 @@ onUnmounted(() => window.removeEventListener('message', onMessage))
         <RouterLink to="/politicas-privacidad">Política de Privacidad</RouterLink>
         <RouterLink to="/aviso-legal">Aviso Legal</RouterLink>
       </nav>
-      <p class="booking__footer-copy">© {{ new Date().getFullYear() }} Quick Solutions. Todos los derechos reservados.</p>
+      <p class="booking__footer-copy">© {{ new Date().getFullYear() }} Solecap Solar. Todos los derechos reservados.</p>
     </footer>
 
   </div>

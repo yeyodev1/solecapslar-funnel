@@ -31,14 +31,14 @@ const router = createRouter({
       name: 'funnel',
       component: FunnelView,
       meta: {
-        title: 'Quick Solutions | Arquitectos de la Cadena de Suministro',
+        title: 'Solecap Solar | Ingeniería Fotovoltaica de Alto Rendimiento',
         description:
-          'Quick Solutions — Arquitectos de la cadena de suministro basados en ingeniería de datos. Eliminamos retenciones, sobrecostos e imprevistos con la metodología IFAC. Diagnóstico de auditoría logística gratuito.',
-        canonical: 'https://quicksolutions.ec/',
-        ogTitle: 'Quick Solutions | Arquitectos de la Cadena de Suministro',
+          'Solecap Solar — Ingeniería fotovoltaica de alto nivel para empresas y residencias exclusivas. Reduce hasta un 90% tu planilla de luz con diseño de precisión, respaldo con baterías y legalización completa.',
+        canonical: 'https://solecapsolar.ec/',
+        ogTitle: 'Solecap Solar | Ingeniería Fotovoltaica de Alto Rendimiento',
         ogDescription:
-          'Transformamos tu logística internacional con ingeniería de datos y previsibilidad absoluta. Sin retenciones, sin sobrecostos, sin sorpresas.',
-        ogUrl: 'https://quicksolutions.ec/',
+          'Deja de rentarle energía a la red pública. Reduce hasta un 90% tu planilla de luz con sistemas on-grid, off-grid e híbridos diseñados a la medida.',
+        ogUrl: 'https://solecapsolar.ec/',
       } satisfies RouteMeta,
     },
     {
@@ -46,12 +46,12 @@ const router = createRouter({
       name: 'video',
       component: VideoView,
       meta: {
-        title: 'Mira el video | Quick Solutions — Paso 1 de 2',
-        description: 'Descubre cómo la metodología IFAC elimina retenciones, sobrecostos e imprevistos en tu cadena de suministro.',
-        canonical: 'https://quicksolutions.ec/ver-video',
-        ogTitle: 'Mira el video | Quick Solutions',
-        ogDescription: 'Ve el video y agenda tu diagnóstico de auditoría logística gratuito con Jefferson Bazán.',
-        ogUrl: 'https://quicksolutions.ec/ver-video',
+        title: 'Mira el video | Solecap Solar — Paso 1 de 2',
+        description: 'Descubre cómo la ingeniería fotovoltaica de Solecap Solar reduce hasta un 90% tu planilla de luz con diseño de precisión y respaldo con baterías.',
+        canonical: 'https://solecapsolar.ec/ver-video',
+        ogTitle: 'Mira el video | Solecap Solar',
+        ogDescription: 'Ve el video y agenda tu sesión de valoración técnica gratuita con Osvaldo Alvarado.',
+        ogUrl: 'https://solecapsolar.ec/ver-video',
       } satisfies RouteMeta,
     },
     {
@@ -59,12 +59,12 @@ const router = createRouter({
       name: 'booking',
       component: BookingView,
       meta: {
-        title: 'Agenda tu Diagnóstico | Quick Solutions — Paso 2 de 2',
-        description: 'Selecciona el día y hora para tu Diagnóstico de Auditoría Logística gratuito con el equipo de Quick Solutions.',
-        canonical: 'https://quicksolutions.ec/agendar',
-        ogTitle: 'Agenda tu Diagnóstico | Quick Solutions',
-        ogDescription: 'Elige tu horario y reserva tu Auditoría Logística gratuita.',
-        ogUrl: 'https://quicksolutions.ec/agendar',
+        title: 'Agenda tu Valoración | Solecap Solar — Paso 2 de 2',
+        description: 'Selecciona el día y hora para tu sesión de valoración técnica gratuita con el equipo de ingeniería de Solecap Solar.',
+        canonical: 'https://solecapsolar.ec/agendar',
+        ogTitle: 'Agenda tu Valoración | Solecap Solar',
+        ogDescription: 'Elige tu horario y reserva tu valoración fotovoltaica gratuita.',
+        ogUrl: 'https://solecapsolar.ec/agendar',
       } satisfies RouteMeta,
     },
     {
@@ -72,12 +72,12 @@ const router = createRouter({
       name: 'booked',
       component: BookedView,
       meta: {
-        title: 'Diagnóstico Confirmado | Quick Solutions',
-        description: 'Tu diagnóstico de auditoría logística con Quick Solutions está confirmado. Revisa tu correo.',
-        canonical: 'https://quicksolutions.ec/cita-confirmada',
-        ogTitle: 'Diagnóstico Confirmado | Quick Solutions',
-        ogDescription: 'Tu auditoría logística está reservada. Te contactaremos pronto.',
-        ogUrl: 'https://quicksolutions.ec/cita-confirmada',
+        title: 'Valoración Confirmada | Solecap Solar',
+        description: 'Tu sesión de valoración técnica con Solecap Solar está confirmada. Revisa tu correo.',
+        canonical: 'https://solecapsolar.ec/cita-confirmada',
+        ogTitle: 'Valoración Confirmada | Solecap Solar',
+        ogDescription: 'Tu valoración fotovoltaica está reservada. Te contactaremos pronto.',
+        ogUrl: 'https://solecapsolar.ec/cita-confirmada',
       } satisfies RouteMeta,
     },
     {
@@ -85,12 +85,12 @@ const router = createRouter({
       name: 'no-space',
       component: NoSpaceView,
       meta: {
-        title: 'Sin Cupos Disponibles | Quick Solutions',
-        description: 'En este momento los cupos de auditoría logística de Quick Solutions están completos.',
-        canonical: 'https://quicksolutions.ec/sin-espacio',
-        ogTitle: 'Sin Cupos Disponibles | Quick Solutions',
-        ogDescription: 'Los cupos de auditoría están completos. Te avisaremos cuando haya disponibilidad.',
-        ogUrl: 'https://quicksolutions.ec/sin-espacio',
+        title: 'Sin Cupos Disponibles | Solecap Solar',
+        description: 'En este momento los cupos de valoración técnica de Solecap Solar están completos.',
+        canonical: 'https://solecapsolar.ec/sin-espacio',
+        ogTitle: 'Sin Cupos Disponibles | Solecap Solar',
+        ogDescription: 'Los cupos de valoración están completos. Te avisaremos cuando haya disponibilidad.',
+        ogUrl: 'https://solecapsolar.ec/sin-espacio',
       } satisfies RouteMeta,
     },
     {
@@ -98,12 +98,12 @@ const router = createRouter({
       name: 'privacy-policy',
       component: PrivacyPolicyView,
       meta: {
-        title: 'Política de Privacidad | Quick Solutions',
-        description: 'Política de privacidad de Quick Solutions. Información sobre el tratamiento de datos personales.',
-        canonical: 'https://quicksolutions.ec/politicas-privacidad',
-        ogTitle: 'Política de Privacidad | Quick Solutions',
-        ogDescription: 'Política de privacidad de Quick Solutions.',
-        ogUrl: 'https://quicksolutions.ec/politicas-privacidad',
+        title: 'Política de Privacidad | Solecap Solar',
+        description: 'Política de privacidad de Solecap Solar. Información sobre el tratamiento de datos personales.',
+        canonical: 'https://solecapsolar.ec/politicas-privacidad',
+        ogTitle: 'Política de Privacidad | Solecap Solar',
+        ogDescription: 'Política de privacidad de Solecap Solar.',
+        ogUrl: 'https://solecapsolar.ec/politicas-privacidad',
       } satisfies RouteMeta,
     },
     {
@@ -111,12 +111,12 @@ const router = createRouter({
       name: 'legal-notice',
       component: LegalNoticeView,
       meta: {
-        title: 'Aviso Legal | Quick Solutions',
-        description: 'Aviso legal de Quick Solutions. Términos y condiciones de uso del sitio web.',
-        canonical: 'https://quicksolutions.ec/aviso-legal',
-        ogTitle: 'Aviso Legal | Quick Solutions',
-        ogDescription: 'Aviso legal de Quick Solutions.',
-        ogUrl: 'https://quicksolutions.ec/aviso-legal',
+        title: 'Aviso Legal | Solecap Solar',
+        description: 'Aviso legal de Solecap Solar. Términos y condiciones de uso del sitio web.',
+        canonical: 'https://solecapsolar.ec/aviso-legal',
+        ogTitle: 'Aviso Legal | Solecap Solar',
+        ogDescription: 'Aviso legal de Solecap Solar.',
+        ogUrl: 'https://solecapsolar.ec/aviso-legal',
       } satisfies RouteMeta,
     },
   ],
@@ -143,7 +143,7 @@ const setCanonical = (href: string) => {
 
 router.afterEach((to) => {
   const meta = to.meta
-  document.title = meta.title ?? 'Quick Solutions'
+  document.title = meta.title ?? 'Solecap Solar'
   setMeta('description', meta.description ?? '')
   setOgMeta('og:title', meta.ogTitle ?? meta.title ?? '')
   setOgMeta('og:description', meta.ogDescription ?? meta.description ?? '')
@@ -154,7 +154,8 @@ router.afterEach((to) => {
 })
 
 // ── Router Guards ──────────────────────────────────────────────────────────────
-const BOOKED_TTL_MS = 3 * 24 * 60 * 60 * 1000
+const IS_DEV = typeof window !== 'undefined' && window.location.hostname === 'localhost'
+const BOOKED_TTL_MS = 24 * 60 * 60 * 1000
 const DISQ_TTL_MS   = 48 * 60 * 60 * 1000
 
 const readTimestamp = (key: string): number | null => {
@@ -176,6 +177,7 @@ const PUBLIC_ROUTES = ['privacy-policy', 'legal-notice']
 
 router.beforeEach((to, from, next) => {
   const routeName = to.name as string
+  if (IS_DEV) return next()
   if (PUBLIC_ROUTES.includes(routeName)) return next()
 
   const bookedFresh = isFresh('os_booked_at', BOOKED_TTL_MS)

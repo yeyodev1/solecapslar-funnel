@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { getStoredFbParams } from '@/utils/fbclid'
+import { trackMeta } from '@/utils/capi'
 
 // ── Webhooks ─────────────────────────────────────────────────────────────────
 const WH_CONTACT = import.meta.env.VITE_WEBHOOK_REGISTRO
@@ -140,10 +141,16 @@ async function submitS1() {
     })
     // Meta Pixel — CompleteRegistration: señal de volumen para el algoritmo
     // Se dispara para TODO contacto que completa Step 1, sin importar calificación
-    ;(window as any).fbq?.('track', 'CompleteRegistration',
-      { content_name: 'contacto-web-bakano' },
-      { eventID: regEventId },
-    )
+    trackMeta('CompleteRegistration', { content_name: 'contacto-web-solecap' }, {
+      eventID: regEventId,
+      userData: {
+        email: s1.value.email.trim(),
+        phone,
+        firstName: s1.value.firstName.trim(),
+        lastName: s1.value.lastName.trim(),
+        country: 'ec',
+      },
+    })
     dir.value = 'fwd'
     step.value = 2
   } catch {
