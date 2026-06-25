@@ -107,7 +107,7 @@ ${califica ? '✅ CALIFICA' : '❌ NO CALIFICA — Consumo eléctrico por debajo
     consumo_mensual: form.value.consumo_mensual,
     solucion_deseada: form.value.solucion_deseada,
     reto: form.value.reto,
-    cualifica: califica ? 'true' : 'false',
+    cualificado: califica ? 'true' : 'false',
     etiquetas: etiquetasStr,
     tags: etiquetasStr,
     notas: notasConTiempo,
