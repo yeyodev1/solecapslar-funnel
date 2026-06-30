@@ -10,6 +10,7 @@ import { getStoredFbParams } from './fbclid'
 const PIXEL_ID = import.meta.env.VITE_META_PIXEL_ID
 const CAPI_TOKEN = import.meta.env.VITE_META_CAPI_TOKEN
 const API_VERSION = 'v18.0'
+const DEFAULT_CURRENCY = 'USD'
 
 async function sha256(message: string): Promise<string> {
   if (!message) return ''
@@ -142,14 +143,18 @@ export function trackMeta(
   options?: { eventID?: string; userData?: CapiUserData; testEventCode?: string }
 ): void {
   const eventId = options?.eventID || `evt_${Date.now()}_${Math.random().toString(36).slice(2)}`
+  const metaParams = {
+    ...(params || {}),
+    currency: (params?.currency as string) || DEFAULT_CURRENCY,
+  }
 
-  ;(window as any).fbq?.('track', eventName, params, { eventID: eventId })
+  ;(window as any).fbq?.('track', eventName, metaParams, { eventID: eventId })
 
   sendCapiEvent({
     eventName,
     eventId,
     userData: options?.userData,
-    customData: params as CapiCustomData,
+    customData: metaParams as CapiCustomData,
     testEventCode: options?.testEventCode,
   })
 }
