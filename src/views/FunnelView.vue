@@ -3,7 +3,6 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import RegistrationModal from '@/components/RegistrationModal.vue'
 import { captureFbParams } from '@/utils/fbclid'
-import { trackMeta } from '@/utils/capi'
 
 const router = useRouter()
 const modalOpen = ref(false)
@@ -17,7 +16,6 @@ const openModal = () => {
       return
     }
   }
-  trackMeta('CompleteRegistration', { content_name: 'cta-abrir-registro' })
   modalOpen.value = true
 }
 
