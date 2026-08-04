@@ -8,6 +8,7 @@ import BookedView from '../views/BookedView.vue'
 import NoSpaceView from '../views/NoSpaceView.vue'
 
 import 'vue-router'
+import { captureFbParams } from '../utils/fbclid'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -176,6 +177,7 @@ const isFresh = (key: string, ttl: number): boolean => {
 const PUBLIC_ROUTES = ['privacy-policy', 'legal-notice']
 
 router.beforeEach((to, from, next) => {
+  captureFbParams()
   const routeName = to.name as string
   if (IS_DEV) return next()
   if (PUBLIC_ROUTES.includes(routeName)) return next()
